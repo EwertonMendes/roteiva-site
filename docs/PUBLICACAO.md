@@ -12,7 +12,7 @@
 - Service account de leitura futura: `roteiva-site-firestore-reader@roteiva-site-inst-prod.iam.gserviceaccount.com`; `roles/datastore.viewer` apenas no projeto isolado. Separada da identidade de deploy.
 - Variáveis do repositório configuradas: `FIREBASE_PROJECT_ID`, `FIREBASE_HOSTING_SITE_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `PRODUCTION_DEPLOY_ENABLED`, `PRODUCTION_DOMAIN_READY`. Nenhum GitHub Secret criado.
 - `PRODUCTION_DEPLOY_ENABLED=false` e `PRODUCTION_DOMAIN_READY=false` até a primeira publicação e migração do domínio.
-- WIF está provisionado, mas sua autenticação ainda não foi validada por uma execução de deploy.
+- WIF está provisionado. O Firebase CLI não aceitou ADC na primeira tentativa de deploy; o workflow agora troca OIDC por access token OAuth de curta duração e entrega-o ao CLI somente no passo de publicação. Essa alteração ainda precisa ser validada no próximo run.
 - O domínio ainda está ligado ao Hosting provisório: projeto `roteiva-web-prod`, site `roteiva-site-prod`. `app.roteiva.com` aponta para o Hosting da aplicação (`roteiva-web-prod`) e `api.roteiva.com` continua no Worker `roteiva-api-prod`. Os registros de email e verificação não devem ser alterados.
 
 ## Workflow

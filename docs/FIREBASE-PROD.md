@@ -21,7 +21,7 @@
 - Deploy SA `roteiva-site-deploy@roteiva-site-inst-prod.iam.gserviceaccount.com`: `roles/firebasehosting.admin` + `roles/serviceusage.apiKeysViewer` no projeto do site e `roles/iam.workloadIdentityUser` apenas para o principal desse repositório.
 - Read SA `roteiva-site-firestore-reader@roteiva-site-inst-prod.iam.gserviceaccount.com`: `roles/datastore.viewer` no projeto do site e `roles/iam.workloadIdentityUser` para o mesmo principal do repositório. Usar apenas em futuros builds que realmente consultem conteúdo.
 - Variables: `FIREBASE_PROJECT_ID`, `FIREBASE_HOSTING_SITE_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `PRODUCTION_DEPLOY_ENABLED`, `PRODUCTION_DOMAIN_READY`. Valores atuais dos dois últimos: `false`. Não há secrets.
-- Não existem chaves JSON. O provider OIDC e as permissões estão configurados; a autenticação ainda aguarda validação no primeiro workflow de deploy. O workflow publica somente `hosting:website`.
+- Não existem chaves JSON nem secrets de autenticação persistentes. O job troca OIDC por um access token OAuth de curta duração da service account e o entrega ao Firebase CLI apenas durante a publicação. O workflow publica somente `hosting:website`.
 
 ## Localização e uso futuro do Firestore
 
@@ -29,6 +29,6 @@ A região `southamerica-east1` foi escolhida para reduzir latência ao público 
 
 ## Estado pendente
 
-1. Validar OIDC/WIF e executar a primeira publicação pelo GitHub Actions; conferir `https://roteiva-site-inst-prod.web.app` antes de qualquer migração.
+1. Reexecutar o workflow para validar a publicação com o access token temporário e conferir `https://roteiva-site-inst-prod.web.app` antes de qualquer migração.
 2. Migrar `roteiva.com` e `www` do Hosting antigo para o site novo, preservando `app`, `api`, Worker, MX, SPF, DKIM, DMARC e demais verificações; configurar `PRODUCTION_DOMAIN_READY=true` somente após HTTPS e smoke tests.
 3. Registrar o SHA e o link do deploy real em `docs/PUBLICACAO.md`.

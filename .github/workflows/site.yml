@@ -83,16 +83,20 @@ jobs:
       - run: node scripts/verify-build.mjs
       - name: Instalar Firebase CLI
         run: npm install --global firebase-tools@15.22.4
-      - uses: google-github-actions/auth@v3
+      - id: auth
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ env.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ env.GCP_SERVICE_ACCOUNT }}
           project_id: ${{ env.FIREBASE_PROJECT_ID }}
+          token_format: access_token
       - name: Publicar apenas o site configurado
+        env:
+          FIREBASE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
           set -euo pipefail
-          firebase target:apply hosting website "$FIREBASE_HOSTING_SITE_ID" --project "$FIREBASE_PROJECT_ID" --non-interactive
-          firebase deploy --only hosting:website --project "$FIREBASE_PROJECT_ID" --non-interactive
+          firebase target:apply hosting website "$FIREBASE_HOSTING_SITE_ID" --project "$FIREBASE_PROJECT_ID" --non-interactive --token "$FIREBASE_ACCESS_TOKEN"
+          firebase deploy --only hosting:website --project "$FIREBASE_PROJECT_ID" --non-interactive --token "$FIREBASE_ACCESS_TOKEN"
       - name: Smoke pós-publicação
         run: |
           set -euo pipefail
