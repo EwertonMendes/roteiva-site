@@ -8,3 +8,5 @@ dist/
 gha-creds-*.json
 firebase-debug.log*
 .DS_Store
+
+public/cinematic/decoders/
