@@ -52,3 +52,6 @@ Etapas: fundação; pesquisa de mercado/SEO; direção de arte; Motion Lab; prot
 - https://github.com/google-github-actions/auth
 - https://github.com/GoogleChrome/lighthouse-ci
 - https://unlighthouse.dev/
+
+## ADR-007 — Filme interativo contínuo
+Aprovado pelo proprietário: uma única timeline de scroll, canvas 3D persistente e câmera contínua, notebook articulado como protagonista, aproximação da interface, revisão e aprovação, afastamento revelando outros dispositivos. Não usar seções sticky independentes como substituto da continuidade. HTML semântico e fallback CSS/estático; motion isolado e carregado depois do primeiro paint. Prova de conceito inicialmente com modelos procedurais e texturas mockadas. Budget de JS crítico <=60 KiB gzip, total da prova de conceito <=450 KiB gzip incluindo módulos tardios. Ver detalhes em [CINEMATIC-FILM.md](CINEMATIC-FILM.md) e 35 skills em [SKILLS.md](SKILLS.md). A publicação inicial do filme é autorizada; não confundir com homepage final.
