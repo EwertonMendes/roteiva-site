@@ -6,6 +6,6 @@ export default defineConfig({
   site: 'https://roteiva.com',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [sitemap({filter:page=>!['/planos/','/blog/'].includes(new URL(page).pathname)})],
   vite: { plugins: [tailwindcss()] },
 });

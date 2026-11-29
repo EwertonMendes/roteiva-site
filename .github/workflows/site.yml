@@ -120,6 +120,9 @@ jobs:
           check_site() {
             check_file "$1" '' dist/index.html
             check_file "$1" sitemap-index.xml dist/sitemap-index.xml
+            check_file "$1" brand/roteiva-wordmark-white.svg dist/brand/roteiva-wordmark-white.svg
+            check_file "$1" planos/ dist/planos/index.html
+            check_file "$1" blog/ dist/blog/index.html
             for model in laptop tablet; do
               for lod in 0 1; do
                 path="cinematic/models/tevy/$model-v1-lod$lod.glb"
