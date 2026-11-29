@@ -1,0 +1,37 @@
+name: Gerar telas demonstrativas anonimizadas
+on:
+  push:
+    branches: [feat/synthetic-product-screens]
+    paths: ['.github/workflows/generate-product-screens.yml']
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: feat/synthetic-product-screens
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Gerar somente imagens sintéticas
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==11.3.0
+          mkdir -p "$RUNNER_TEMP/screen-photos"
+          cd "$RUNNER_TEMP/screen-photos"
+          curl -fL --retry 2 --max-time 45 -A 'Roteiva site demo assets (https://roteiva.com)' 'https://upload.wikimedia.org/wikipedia/commons/3/37/Focus_1_%28Unsplash%29.jpg' -o coffee.jpg
+          curl -fL --retry 2 --max-time 45 -A 'Roteiva site demo assets (https://roteiva.com)' 'https://upload.wikimedia.org/wikipedia/commons/3/35/Developing_Film_%28Unsplash%29.jpg' -o camera.jpg
+          curl -fL --retry 2 --max-time 45 -A 'Roteiva site demo assets (https://roteiva.com)' 'https://upload.wikimedia.org/wikipedia/commons/4/49/Desert_Dunes_%28Unsplash%29.jpg' -o dunes.jpg
+          cd "$GITHUB_WORKSPACE"
+          python scripts/generate-product-screens.py "$RUNNER_TEMP/screen-photos"
+          sha256sum public/cinematic/screens/*.webp
+      - name: Versionar somente as imagens geradas
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/cinematic/screens
+          git commit -m 'assets: render three synthetic Roteiva product screens'
+          git push origin HEAD:feat/synthetic-product-screens
