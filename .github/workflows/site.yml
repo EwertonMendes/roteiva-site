@@ -100,11 +100,28 @@ jobs:
       - name: Smoke pós-publicação
         run: |
           set -euo pipefail
+          check_file() {
+            local origin="$1" path="$2" expected="$3" output
+            output="$(mktemp)"
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "$origin/$path?release=$GITHUB_SHA&attempt=$attempt" -o "$output" && cmp -s "$expected" "$output"; then
+                echo "Verified $origin/$path"
+                rm -f "$output"
+                return 0
+              fi
+              echo "Release not yet identical at $origin/$path (attempt $attempt)"
+              if [[ "$attempt" != 6 ]]; then sleep 5; fi
+            done
+            sha256sum "$expected" "$output"
+            rm -f "$output"
+            return 1
+          }
           check_site() {
-            curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 20 "$1/?release=$GITHUB_SHA" -o /tmp/roteiva-index.html
-            cmp dist/index.html /tmp/roteiva-index.html
-            curl --fail --silent --show-error --retry 3 --max-time 20 "$1/sitemap-index.xml" -o /tmp/roteiva-sitemap.xml
-            cmp dist/sitemap-index.xml /tmp/roteiva-sitemap.xml
+            check_file "$1" '' dist/index.html
+            check_file "$1" sitemap-index.xml dist/sitemap-index.xml
+            for model in notebook tablet; do
+              check_file "$1" "cinematic/models/$model-hero-v2.glb" "dist/cinematic/models/$model-hero-v2.glb"
+            done
           }
           check_site "https://$FIREBASE_HOSTING_SITE_ID.web.app"
           if [[ "$PRODUCTION_DOMAIN_READY" == 'true' ]]; then
