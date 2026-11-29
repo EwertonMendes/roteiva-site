@@ -37,7 +37,17 @@ for(const [name,expected] of Object.entries(models)){
  console.log(name+': '+file.length+' bytes; SHA-256 OK');
 }
 for(const name of ['basis_transcoder.js','basis_transcoder.wasm'])assert.ok((await readFile('dist/cinematic/decoders/'+name)).length>0);
-assert.match(await readFile('dist/cinematic/tablet-review.svg','utf8'),/<svg/);
+let screenBytes=0;
+for(const name of ['projects-v1','review-v1','overview-portrait-v1']){
+ const image=await readFile('dist/cinematic/screens/'+name+'.webp');
+ assert.equal(image.toString('ascii',0,4),'RIFF');assert.equal(image.toString('ascii',8,12),'WEBP');
+ assert.equal(image.readUInt32LE(4)+8,image.length);screenBytes+=image.length;
+ for(let pos=12;pos+8<=image.length;){const kind=image.toString('ascii',pos,pos+4),len=image.readUInt32LE(pos+4);assert.ok(!['EXIF','XMP '].includes(kind),'unexpected metadata');pos+=8+len+(len%2);}
+ console.log(name+' WebP: '+image.length+' bytes');
+}
+assert.ok(screenBytes<700*1024,'Product screenshots exceed 700 KiB');
+assert.match(html,/\/cinematic\/screens\/projects-v1\.webp/);
+assert.match(html,/\/cinematic\/screens\/review-v1\.webp/);
 
 assert.doesNotMatch(html,/\d{2}\s*\/\s*(?:O início|Organização|Colaboração|Entrega|Roteiva)|film-index/);
 assert.match(html,/\/brand\/roteiva-wordmark-white\.svg/);

@@ -31,9 +31,9 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement, fallback:()=>void
   const loaded=await Promise.allSettled([
     loader.loadAsync('/cinematic/models/tevy/laptop-v1-lod'+lod+'.glb'),
     loader.loadAsync('/cinematic/models/tevy/tablet-v1-lod'+lod+'.glb'),
-    imageLoader.loadAsync('/cinematic/dashboard.svg'),
-    imageLoader.loadAsync('/cinematic/review.svg'),
-    imageLoader.loadAsync('/cinematic/tablet-review.svg'),
+    imageLoader.loadAsync('/cinematic/screens/projects-v1.webp'),
+    imageLoader.loadAsync('/cinematic/screens/review-v1.webp'),
+    imageLoader.loadAsync('/cinematic/screens/overview-portrait-v1.webp'),
   ] as const);
   ktx.dispose();
   const track=(object:THREE.Object3D)=>{
