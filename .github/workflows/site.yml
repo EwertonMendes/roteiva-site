@@ -30,6 +30,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: node scripts/verify-device-layout.mjs
       - run: pnpm build
       - run: pnpm verify
       - name: Empacotar build validado
