@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 type World = {render:(p:number)=>void;dispose:()=>void};
 const smooth=(v:number)=>{v=THREE.MathUtils.clamp(v,0,1);return v*v*(3-2*v);};
@@ -11,50 +12,67 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement, fallback:()=>void
   renderer.setClearColor(0x000000,0);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.3;
+  renderer.toneMappingExposure=1.13;
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(36,1,.05,100);
-  const group=new THREE.Group();scene.add(group);
-  const geometry:THREE.BufferGeometry[]=[];const materials:THREE.Material[]=[];const textures:THREE.Texture[]=[];
-  const mat=(color:number,metalness=0,roughness=.6)=>{const m=new THREE.MeshStandardMaterial({color,metalness,roughness});materials.push(m);return m;};
-  const metal=mat(0x9b9b9b,.62,.32), edge=mat(0x242424,.45,.35), black=mat(0x080808,0,.5), key=mat(0x181818,.1,.55);
-  const box=(parent:THREE.Object3D,w:number,h:number,d:number,r:number,m:THREE.Material,x=0,y=0,z=0)=>{
-    const g=new RoundedBoxGeometry(w,h,d,3,r);geometry.push(g);const mesh=new THREE.Mesh(g,m);mesh.position.set(x,y,z);parent.add(mesh);return mesh;
+  const geometries=new Set<THREE.BufferGeometry>();
+  const materials=new Set<THREE.Material>();
+  const textures=new Set<THREE.Texture>();
+  let environment:THREE.WebGLRenderTarget|undefined;
+  const cleanup=()=>{
+    geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
+    textures.forEach(t=>t.dispose());environment?.dispose();renderer.dispose();
   };
-  box(group,4.6,.13,3.02,.06,metal,0,-.05,0.08);
-  box(group,4.52,.026,2.92,.012,edge,0,.03,.08);
-  box(group,3.8,.025,1.28,.012,black,0,.053,-.40);
-  for(let row=0;row<5;row++)for(let col=0;col<13;col++){
-    box(group,.249,.027,.18,.009,key,(col-6)*.282,.073,-.91+row*.24);
+  const loader=new GLTFLoader();
+  const imageLoader=new THREE.TextureLoader();
+  const loaded=await Promise.allSettled([
+    loader.loadAsync('/cinematic/models/notebook-hero-v2.glb'),
+    loader.loadAsync('/cinematic/models/tablet-hero-v2.glb'),
+    imageLoader.loadAsync('/cinematic/dashboard.svg'),
+    imageLoader.loadAsync('/cinematic/review.svg'),
+    imageLoader.loadAsync('/cinematic/tablet-review.svg'),
+  ] as const);
+  const track=(object:THREE.Object3D)=>{
+    object.traverse(child=>{
+      if(child instanceof THREE.Mesh){
+        geometries.add(child.geometry);
+        for(const material of Array.isArray(child.material)?child.material:[child.material])materials.add(material);
+      }
+    });
+  };
+  for(const result of loaded){
+    if(result.status==='fulfilled'){
+      if(result.value instanceof THREE.Texture)textures.add(result.value);
+      else track(result.value.scene);
+    }
   }
-  box(group,1.55,.022,.92,.009,metal,0,.06,.91);
-  box(group,3.86,.10,.15,.045,edge,0,.015,-1.38);
-  const lid=new THREE.Group();lid.position.set(0,.07,-1.41);group.add(lid);
-  box(lid,4.58,2.92,.105,.055,metal,0,1.46,0);
-  box(lid,4.45,2.79,.035,.017,black,0,1.46,.065);
-  // Replace the two local mock images with actual anonymized Roteiva screen captures later.
-  const loader=new THREE.TextureLoader();
-  let dashboard:THREE.Texture,review:THREE.Texture;
+  if(loaded[0].status!=='fulfilled'||loaded[1].status!=='fulfilled'||loaded[2].status!=='fulfilled'||loaded[3].status!=='fulfilled'||loaded[4].status!=='fulfilled'){cleanup();return undefined;}
+  const group=loaded[0].value.scene,tablet=loaded[1].value.scene;
+  const lid=group.getObjectByName('Notebook_Lid');
+  const display=group.getObjectByName('Notebook_Screen');
+  const tabletDisplay=tablet.getObjectByName('Tablet_Screen');
+  if(!lid||!(display instanceof THREE.Mesh)||!(tabletDisplay instanceof THREE.Mesh)){cleanup();return undefined;}
+  const dashboard=loaded[2].value,review=loaded[3].value,tabletReview=loaded[4].value;
+  for(const tex of textures){
+    tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;
+    tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
+  }
+  const screenMaterial=new THREE.MeshBasicMaterial({map:dashboard,toneMapped:false});materials.add(screenMaterial);display.material=screenMaterial;
+  const reviewMat=new THREE.MeshBasicMaterial({map:review,toneMapped:false,transparent:true,opacity:0,depthWrite:false});materials.add(reviewMat);
+  const reviewScreen=new THREE.Mesh(display.geometry,reviewMat);reviewScreen.position.copy(display.position);reviewScreen.quaternion.copy(display.quaternion);reviewScreen.scale.copy(display.scale);reviewScreen.position.z+=.002;reviewScreen.renderOrder=1;display.parent!.add(reviewScreen);
+  const tabletScreenMaterial=new THREE.MeshBasicMaterial({map:tabletReview,toneMapped:false});materials.add(tabletScreenMaterial);tabletDisplay.material=tabletScreenMaterial;
+  scene.add(group,tablet);
+  // Neutral photographic lightbox: broad reflections describe the aluminium,
+  // and a narrow key/rim pair separates the silhouette from the black background.
   try{
-    dashboard=await loader.loadAsync('/cinematic/dashboard.svg');textures.push(dashboard);
-    review=await loader.loadAsync('/cinematic/review.svg');textures.push(review);
-  }catch{geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());renderer.dispose();return undefined;}
-  for(const tex of textures){tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());}
-  const screenGeom=new THREE.PlaneGeometry(4.25,2.66);geometry.push(screenGeom);
-  const screenMat=new THREE.MeshBasicMaterial({map:dashboard,toneMapped:false});materials.push(screenMat);
-  const screen=new THREE.Mesh(screenGeom,screenMat);screen.position.set(0,1.46,.086);lid.add(screen);
-  const reviewMat=new THREE.MeshBasicMaterial({map:review,toneMapped:false,transparent:true,opacity:0,depthWrite:false});materials.push(reviewMat);
-  const reviewScreen=new THREE.Mesh(screenGeom,reviewMat);reviewScreen.position.set(0,1.46,.089);reviewScreen.renderOrder=1;lid.add(reviewScreen);
-  // A persistent second device enters the same world for the closing shot.
-  const tablet=new THREE.Group();scene.add(tablet);
-  box(tablet,1.72,2.35,.10,.045,metal);
-  box(tablet,1.63,2.26,.04,.019,black,0,0,.06);
-  const tg=new THREE.PlaneGeometry(1.53,1.91);geometry.push(tg);
-  const tm=new THREE.MeshBasicMaterial({map:review,toneMapped:false});materials.push(tm);
-  const ts=new THREE.Mesh(tg,tm);ts.position.z=.087;tablet.add(ts);
-  const hemi=new THREE.HemisphereLight(0xffffff,0x555555,2.1);scene.add(hemi);
+    const pmrem=new THREE.PMREMGenerator(renderer);
+    const room=new RoomEnvironment();
+    try{environment=pmrem.fromScene(room,.055);scene.environment=environment.texture;scene.environmentIntensity=.95;}
+    finally{room.dispose();pmrem.dispose();}
+  }catch{ /* direct lighting is still available if PMREM creation fails */ }
+  const hemi=new THREE.HemisphereLight(0xffffff,0x404040,.65);scene.add(hemi);
   const light=(color:number,intensity:number,x:number,y:number,z:number)=>{const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);};
-  light(0xffffff,3.1,-5,7,6);light(0xffffff,2.7,5,2,-5);light(0xdddddd,1.6,2,5,2);
+  light(0xffffff,2.7,-4,6,5);light(0xffffff,2.1,4,3,-5);light(0xe3e3e3,.85,3,2,4);
   let p=0,alive=true,visible=true,contextLost=false,frame=0;
   const resize=()=>{const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;renderer.setPixelRatio(Math.min(devicePixelRatio,rect.width<600?1.25:1.75));renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix();draw(p);};
   const draw=(v:number)=>{
@@ -62,12 +80,13 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement, fallback:()=>void
     p=v;
     const open=ramp(v,0,.17), approach=ramp(v,.19,.43), exit=ramp(v,.64,.92);
     // Same model and camera throughout; no per-section canvas or hard reset.
-    lid.rotation.x=lerp(Math.PI/2-.25,-.12,open);
+    lid.rotation.x=lerp(1.08,-.12,open);
     group.rotation.set(.06-.11*approach,lerp(-.66,.08,open)+.20*Math.sin(v*Math.PI*2),.025*Math.sin(v*Math.PI));
     group.position.set(-.72*exit,-.45,0);
     reviewMat.opacity=ramp(v,.40,.52);
-    tablet.visible=v>.77;
-    tablet.position.set(lerp(5,2.05,exit),.43,.7);tablet.rotation.y=lerp(-.5,-.12,exit);
+    const reveal=ramp(v,.74,.96);
+    tablet.visible=reveal>0;
+    tablet.position.set(lerp(5,2.05,reveal),lerp(.18,.43,reveal),.7);tablet.rotation.y=lerp(-.62,-.12,reveal);
     const narrow=camera.aspect<1.2;
     const fit=Math.max(1,1.50/camera.aspect);
     const distance=lerp(9.6,4.9,approach)+exit*4.9;
@@ -83,5 +102,5 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement, fallback:()=>void
   canvas.addEventListener('webglcontextlost',lost);
   document.addEventListener('visibilitychange',onVisibility);
   resize();
-  return {render,dispose(){alive=false;if(frame)cancelAnimationFrame(frame);observer.disconnect();io.disconnect();canvas.removeEventListener('webglcontextlost',lost);document.removeEventListener('visibilitychange',onVisibility);geometry.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());renderer.dispose();}};
+  return {render,dispose(){alive=false;if(frame)cancelAnimationFrame(frame);observer.disconnect();io.disconnect();canvas.removeEventListener('webglcontextlost',lost);document.removeEventListener('visibilitychange',onVisibility);cleanup();}};
 }
