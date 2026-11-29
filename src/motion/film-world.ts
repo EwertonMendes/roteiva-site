@@ -1,18 +1,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { poseDevices,ramp } from './film-layout';
 
 type World = {render:(p:number)=>void;dispose:()=>void};
-const smooth=(v:number)=>{v=THREE.MathUtils.clamp(v,0,1);return v*v*(3-2*v);};
-const lerp=THREE.MathUtils.lerp;
-const ramp=(p:number,a:number,b:number)=>smooth((p-a)/(b-a));
 export async function mountFilmWorld(canvas:HTMLCanvasElement, fallback:()=>void):Promise<World|undefined>{
   let renderer:THREE.WebGLRenderer;
   try {renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});}catch{return undefined;}
   renderer.setClearColor(0x000000,0);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.13;
+  renderer.toneMappingExposure=.92;
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(36,1,.05,100);
   const geometries=new Set<THREE.BufferGeometry>();
@@ -61,37 +59,34 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement, fallback:()=>void
   const reviewMat=new THREE.MeshBasicMaterial({map:review,toneMapped:false,transparent:true,opacity:0,depthWrite:false});materials.add(reviewMat);
   const reviewScreen=new THREE.Mesh(display.geometry,reviewMat);reviewScreen.position.copy(display.position);reviewScreen.quaternion.copy(display.quaternion);reviewScreen.scale.copy(display.scale);reviewScreen.position.z+=.002;reviewScreen.renderOrder=1;display.parent!.add(reviewScreen);
   const tabletScreenMaterial=new THREE.MeshBasicMaterial({map:tabletReview,toneMapped:false});materials.add(tabletScreenMaterial);tabletDisplay.material=tabletScreenMaterial;
+  // Keep dark anodized surfaces and matte keycaps from washing out under IBL.
+  for(const m of materials){
+    if(!(m instanceof THREE.MeshStandardMaterial))continue;
+    if(m.name==='Graphite satin anodized aluminium'){m.color.setRGB(.075,.080,.090);m.roughness=.39;m.metalness=.83;}
+    if(m.name==='Diamond cut edge'){m.color.setRGB(.13,.14,.155);m.roughness=.35;m.metalness=.88;}
+    if(m.name==='Graphite keyboard deck'){m.color.setRGB(.034,.036,.040);m.roughness=.53;}
+    if(m.name==='Matte charcoal keycaps'){m.color.setRGB(.009,.010,.012);m.roughness=.67;}
+    if(m.name==='Key legends'){m.color.setRGB(.48,.49,.50);}
+  }
   scene.add(group,tablet);
   // Neutral photographic lightbox: broad reflections describe the aluminium,
   // and a narrow key/rim pair separates the silhouette from the black background.
   try{
     const pmrem=new THREE.PMREMGenerator(renderer);
     const room=new RoomEnvironment();
-    try{environment=pmrem.fromScene(room,.055);scene.environment=environment.texture;scene.environmentIntensity=.95;}
+    try{environment=pmrem.fromScene(room,.055);scene.environment=environment.texture;scene.environmentIntensity=.60;}
     finally{room.dispose();pmrem.dispose();}
   }catch{ /* direct lighting is still available if PMREM creation fails */ }
-  const hemi=new THREE.HemisphereLight(0xffffff,0x404040,.65);scene.add(hemi);
+  const hemi=new THREE.HemisphereLight(0xffffff,0x303030,.42);scene.add(hemi);
   const light=(color:number,intensity:number,x:number,y:number,z:number)=>{const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);};
-  light(0xffffff,2.7,-4,6,5);light(0xffffff,2.1,4,3,-5);light(0xe3e3e3,.85,3,2,4);
+  light(0xffffff,1.7,-4,6,5);light(0xffffff,1.65,4,3,-5);light(0xe3e3e3,.28,3,2,4);
   let p=0,alive=true,visible=true,contextLost=false,frame=0;
   const resize=()=>{const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;renderer.setPixelRatio(Math.min(devicePixelRatio,rect.width<600?1.25:1.75));renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix();draw(p);};
   const draw=(v:number)=>{
     if(!alive||!visible||document.hidden||contextLost)return;
     p=v;
-    const open=ramp(v,0,.17), approach=ramp(v,.19,.43), exit=ramp(v,.64,.92);
-    // Same model and camera throughout; no per-section canvas or hard reset.
-    lid.rotation.x=lerp(1.08,-.12,open);
-    group.rotation.set(.06-.11*approach,lerp(-.66,.08,open)+.20*Math.sin(v*Math.PI*2),.025*Math.sin(v*Math.PI));
-    group.position.set(-.72*exit,-.45,0);
+    poseDevices(v,group,lid,tablet,camera);
     reviewMat.opacity=ramp(v,.40,.52);
-    const reveal=ramp(v,.74,.96);
-    tablet.visible=reveal>0;
-    tablet.position.set(lerp(5,2.05,reveal),lerp(.18,.43,reveal),.7);tablet.rotation.y=lerp(-.62,-.12,reveal);
-    const narrow=camera.aspect<1.2;
-    const fit=Math.max(1,1.50/camera.aspect);
-    const distance=lerp(9.6,4.9,approach)+exit*4.9;
-    camera.position.set(lerp(2.8,0,open)+.42*Math.sin(v*6),lerp(3.2,1.35,approach)+exit*.65,distance*fit);
-    camera.lookAt(narrow?0:.3*exit,.75+approach*.7-exit*.4,-.35);
     renderer.render(scene,camera);
   };
   const render=(v:number)=>{p=v;if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw(p);});};
