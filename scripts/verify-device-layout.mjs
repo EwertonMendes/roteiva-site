@@ -37,5 +37,5 @@ for(const lod of [0,1]){
    minWorld=Math.min(minWorld,world);frames++;
   }
  }
- console.log('Tevy LOD'+lod+': '+frames+' samples, world gap '+minWorld.toFixed(3)+', final projected overlap '+minOverlap.toFixed(3)+'–'+maxOverlap.toFixed(3); final portrait framing verified.');
+ console.log('Tevy LOD'+lod+': '+frames+' samples, world gap '+minWorld.toFixed(3)+', final projected overlap '+minOverlap.toFixed(3)+'–'+maxOverlap.toFixed(3)+'; final portrait framing verified.');
 }
