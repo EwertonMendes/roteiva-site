@@ -98,9 +98,9 @@ jobs:
           set -euo pipefail
           check_site() {
             curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 20 "$1/?release=$GITHUB_SHA" -o /tmp/roteiva-index.html
-            grep -q 'https://roteiva.com/' /tmp/roteiva-index.html
+            cmp dist/index.html /tmp/roteiva-index.html
             curl --fail --silent --show-error --retry 3 --max-time 20 "$1/sitemap-index.xml" -o /tmp/roteiva-sitemap.xml
-            grep -q 'https://roteiva.com/sitemap-0.xml' /tmp/roteiva-sitemap.xml
+            cmp dist/sitemap-index.xml /tmp/roteiva-sitemap.xml
           }
           check_site "https://$FIREBASE_HOSTING_SITE_ID.web.app"
           if [[ "$PRODUCTION_DOMAIN_READY" == 'true' ]]; then
