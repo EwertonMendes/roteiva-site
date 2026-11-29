@@ -4,7 +4,6 @@ export function startFilm() {
   if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-height: 540px) and (orientation: landscape)').matches) return;
   const stage = root.querySelector<HTMLElement>('.film-stage')!;
   const beats = [...root.querySelectorAll<HTMLElement>('[data-beat]')];
-  const index = root.querySelector<HTMLElement>('.film-index')!;
   const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-height: 540px) and (orientation: landscape)');
@@ -19,7 +18,6 @@ export function startFilm() {
     boundaries.forEach((b,i) => { if (p >= b) next=i; });
     if (next !== active) {
       beats.forEach((beat,i) => { beat.toggleAttribute('data-active',i===next); });
-      index.textContent = String(next+1).padStart(2,'0')+' / 05';
       active=next;
     }
     const local = (p-boundaries[next]!)/((boundaries[next+1]??1)-boundaries[next]! || 1);

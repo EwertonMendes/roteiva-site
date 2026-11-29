@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/cinematic.css';
+---
+<BaseLayout title="Blog | Roteiva" description="Em breve, conteúdos sobre produção audiovisual, colaboração e organização de projetos." noindex={true}>
+  <SiteHeader />
+  <main id="conteudo" class="site-preview">
+    <p class="film-kicker">Blog</p>
+    <h1>Ideias em foco.</h1>
+    <p>Em breve, conteúdos sobre produção audiovisual, colaboração e organização de projetos.</p>
+    <a class="film-button" href="/#experiencia">Conhecer a experiência <span aria-hidden="true">↗</span></a>
+  </main>
+</BaseLayout>

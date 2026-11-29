@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/cinematic.css';
+---
+<BaseLayout title="Planos | Roteiva" description="A apresentação dos planos está sendo preparada. Acesse a plataforma para conhecer o Roteiva." noindex={true}>
+  <SiteHeader />
+  <main id="conteudo" class="site-preview">
+    <p class="film-kicker">Planos</p>
+    <h1>Um fluxo melhor para sua produção.</h1>
+    <p>A apresentação dos planos está sendo preparada. Acesse a plataforma para conhecer o Roteiva.</p>
+    <a class="film-button" href="https://app.roteiva.com/">Acessar o Roteiva <span aria-hidden="true">↗</span></a>
+  </main>
+</BaseLayout>

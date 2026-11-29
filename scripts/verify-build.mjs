@@ -38,3 +38,9 @@ for(const [name,expected] of Object.entries(models)){
 }
 for(const name of ['basis_transcoder.js','basis_transcoder.wasm'])assert.ok((await readFile('dist/cinematic/decoders/'+name)).length>0);
 assert.match(await readFile('dist/cinematic/tablet-review.svg','utf8'),/<svg/);
+
+assert.doesNotMatch(html,/\d{2}\s*\/\s*(?:O início|Organização|Colaboração|Entrega|Roteiva)|film-index/);
+assert.match(html,/\/brand\/roteiva-wordmark-white\.svg/);
+assert.match(html,/href="\/planos\/"/);assert.match(html,/href="\/blog\/"/);
+assert.equal(createHash('sha256').update(await readFile('dist/brand/roteiva-wordmark-white.svg')).digest('hex').length,64);
+for(const page of ['planos','blog']){const content=await readFile('dist/'+page+'/index.html','utf8');assert.match(content,/noindex,follow/);assert.match(content,/\/brand\/roteiva-wordmark-white\.svg/);}
