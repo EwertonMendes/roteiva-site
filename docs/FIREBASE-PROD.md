@@ -1,26 +1,34 @@
-# Checklist de ativação Firebase — PROD
+# Firebase PROD — Roteiva Site
 
-Status: planejamento; nenhum recurso remoto criado nesta etapa. Projeto candidato roteiva-site-prod (disponibilidade não confirmada). Não usar o Firebase da aplicação, nem alterar DNS ou habilitar cobrança por antecipação.
+## Recursos isolados provisionados
 
-## Bootstrap administrativo único
-- No console Firebase, criar projeto separado para o site (ou confirmar projeto existente exclusivo). Escolher ID disponível, registrar número do projeto, confirmar plano e Hosting site ID. Não habilitar Analytics ou serviços pagos por padrão.
-- Habilitar Hosting e APIs necessárias no projeto correto. Criar service account dedicada ao deploy; sem chave JSON. Firebase documenta roles/firebasehosting.admin e roles/serviceusage.apiKeysViewer para uso da CLI; verificar permissões mínimas no projeto isolado e não conceder Editor/Owner à identidade de CI.
-- Criar pool e provider OIDC do GitHub, issuer https://token.actions.githubusercontent.com. Mapear google.subject=assertion.sub, attribute.repository_id=assertion.repository_id, attribute.repository_owner_id=assertion.repository_owner_id.
-- Restringir condição do provider a assertion.repository_id == '1476205677' && assertion.repository_owner_id == '33728924' && assertion.ref == 'refs/heads/master' && assertion.environment == 'production'. IDs obtidos da API GitHub; conferir novamente antes de aplicar. Vincular apenas principalSet do pool por attribute.repository_id/1476205677 à service account com roles/iam.workloadIdentityUser. Não conceder acesso a todos do pool.
-- Configurar GitHub Environment production com branch master e revisão se disponível. Configurar variáveis FIREBASE_PROJECT_ID, FIREBASE_HOSTING_SITE_ID, GCP_WORKLOAD_IDENTITY_PROVIDER (resource name completo projects/NUMERO/locations/global/workloadIdentityPools/POOL/providers/PROVIDER), GCP_SERVICE_ACCOUNT (email da identidade dedicada).
-- Manter PRODUCTION_DEPLOY_ENABLED ausente/false; PRODUCTION_DOMAIN_READY ausente/false. Não publicar scaffold. Nenhuma chave permanente.
+- Projeto Google Cloud/Firebase: `roteiva-site-inst-prod` (número `172420143986`, display name `Roteiva Site`). Projeto Spark; cobrança desativada. O ID `roteiva-site-prod` já é um site Hosting dentro do projeto da aplicação, então o novo projeto usa um ID distinto.
+- Firebase Hosting default site: `roteiva-site-inst-prod`; URL `https://roteiva-site-inst-prod.web.app`. A URL já existe; a fundação do repositório ainda não foi publicada nela.
+- Firestore `(default)`: Native/Standard em `southamerica-east1` (São Paulo), free tier ativo, delete protection ativa. Consulta autenticada de leitura em `posts` executada com limite 1; retornou zero documentos.
+- Regras `firestore.rules` publicadas por Firebase Rules API: `allow read, write: if false` para todos os documentos. O workflow de publicação continua limitado a Hosting e não implanta regras.
+- APIs habilitadas para o escopo: Firebase Management, Firebase Hosting, Cloud Firestore e Firebase Rules. Google Analytics, Authentication, Storage, Functions, Cloud Run e App Hosting não foram habilitados.
 
-## Primeira publicação (somente quando aprovada)
-- Confirmar projeto e site, CLI pinada e autenticação WIF. Habilitar PRODUCTION_DEPLOY_ENABLED=true; workflow master é o único caminho de publicação. Conferir artefato, logs e smoke web.app. Caso falhe, bloquear próximas publicações e investigar, sem mudar DNS.
-- No Firebase Hosting, configurar domínio customizado roteiva.com via migração avançada quando aplicável. Registrar DNS atual, TTL, serviço atual e rollback. Não retirar registros da aplicação, email ou outras verificações. Usar apenas os registros exatos fornecidos pelo console; validar certificado e status Connected.
-- Só após domínio confirmado, configurar PRODUCTION_DOMAIN_READY=true e validar smoke do domínio na próxima execução. Verificar página inicial, 404 HTTP, canonical, sitemap e CTA. Rollback para versão anterior no Firebase, ou restaurar DNS anterior se necessário.
-- Firestore, Auth e Storage serão configurados quando CMS tiver requisitos concretos; não abrir regras de leitura pública.
+## Isolamento da aplicação
 
-## Referências oficiais
-https://firebase.google.com/docs/hosting/quickstart
-https://firebase.google.com/docs/hosting/custom-domain
-https://firebase.google.com/docs/projects/iam/roles-predefined-product
-https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines
-https://github.com/google-github-actions/auth
+`roteiva-web-prod` é o projeto Firebase da aplicação e contém o Hosting site `roteiva-web-prod` e o antigo site institucional `roteiva-site-prod`. O projeto novo `roteiva-site-inst-prod` e seu banco Firestore são separados. Não reutilizar service accounts, regras, dados, secrets ou variáveis do app. A configuração atual de `roteiva.com` ainda aponta para o site antigo e não foi alterada.
 
-Bloqueio atual: acesso administrativo Firebase/GCP e configuração GitHub Environment/variáveis ainda não confirmados. O plugin Firebase para Codex consta instalado, mas não fornece ações de provisionamento nesta sessão. Não reutilizar credenciais ou pipelines da aplicação principal.
+## GitHub Actions e WIF
+
+- Repositório: `EwertonMendes/roteiva-site` (ID `1476205677`); owner ID `33728924`.
+- Pool: `github-actions`; provider OIDC: `github` (`https://token.actions.githubusercontent.com`). Mapeia `google.subject`, `attribute.repository_id` e `attribute.repository_owner_id`.
+- Condição do provider exige repositório `1476205677`, owner `33728924`, `refs/heads/master` e environment `production`.
+- Environment `production` permite somente `master`. Nenhum reviewer está configurado.
+- Deploy SA `roteiva-site-deploy@roteiva-site-inst-prod.iam.gserviceaccount.com`: `roles/firebasehosting.admin` + `roles/serviceusage.apiKeysViewer` no projeto do site e `roles/iam.workloadIdentityUser` apenas para o principal desse repositório.
+- Read SA `roteiva-site-firestore-reader@roteiva-site-inst-prod.iam.gserviceaccount.com`: `roles/datastore.viewer` no projeto do site e `roles/iam.workloadIdentityUser` para o mesmo principal do repositório. Usar apenas em futuros builds que realmente consultem conteúdo.
+- Variables: `FIREBASE_PROJECT_ID`, `FIREBASE_HOSTING_SITE_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `PRODUCTION_DEPLOY_ENABLED`, `PRODUCTION_DOMAIN_READY`. Valores atuais dos dois últimos: `false`. Não há secrets.
+- Não existem chaves JSON. O provider OIDC e as permissões estão configurados; a autenticação ainda aguarda validação no primeiro workflow de deploy. O workflow publica somente `hosting:website`.
+
+## Localização e uso futuro do Firestore
+
+A região `southamerica-east1` foi escolhida para reduzir latência ao público brasileiro; a localização é imutável após criação. Use o Firebase Admin SDK apenas no build/server, com ADC/WIF, e mantenha o módulo fora de código importado pelo browser. O banco está vazio e protegido por regras deny-by-default. A homepage não depende dele. O CMS deverá validar e sanitizar conteúdo, ler somente posts publicados e gerar HTML estático sem consultas por visita.
+
+## Estado pendente
+
+1. Validar OIDC/WIF e executar a primeira publicação pelo GitHub Actions; conferir `https://roteiva-site-inst-prod.web.app` antes de qualquer migração.
+2. Migrar `roteiva.com` e `www` do Hosting antigo para o site novo, preservando `app`, `api`, Worker, MX, SPF, DKIM, DMARC e demais verificações; configurar `PRODUCTION_DOMAIN_READY=true` somente após HTTPS e smoke tests.
+3. Registrar o SHA e o link do deploy real em `docs/PUBLICACAO.md`.
