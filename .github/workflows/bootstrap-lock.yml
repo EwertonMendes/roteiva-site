@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
+          package-manager-cache: false
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm check && pnpm build && pnpm verify
       - name: Versionar lockfile
