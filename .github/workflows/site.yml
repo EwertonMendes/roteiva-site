@@ -1,0 +1,108 @@
+name: CI e publicação PROD
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    name: Validar e compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - run: pnpm verify
+      - name: Empacotar build validado
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    name: Publicar Firebase Hosting (PROD)
+    needs: validate
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://roteiva.com
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+      FIREBASE_HOSTING_SITE_ID: ${{ vars.FIREBASE_HOSTING_SITE_ID }}
+      GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      PRODUCTION_DOMAIN_READY: ${{ vars.PRODUCTION_DOMAIN_READY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validar configuração do destino
+        run: |
+          set -euo pipefail
+          : "${FIREBASE_PROJECT_ID:?Configure FIREBASE_PROJECT_ID}"
+          : "${FIREBASE_HOSTING_SITE_ID:?Configure FIREBASE_HOSTING_SITE_ID}"
+          : "${GCP_WORKLOAD_IDENTITY_PROVIDER:?Configure GCP_WORKLOAD_IDENTITY_PROVIDER}"
+          : "${GCP_SERVICE_ACCOUNT:?Configure GCP_SERVICE_ACCOUNT}"
+          [[ "$FIREBASE_PROJECT_ID" =~ ^[a-z][a-z0-9-]+$ ]]
+          [[ "$FIREBASE_HOSTING_SITE_ID" =~ ^[a-z0-9][a-z0-9-]+$ ]]
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-${{ github.sha }}
+          path: dist
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: node scripts/verify-build.mjs
+      - name: Instalar Firebase CLI
+        run: npm install --global firebase-tools@15.22.4
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.GCP_SERVICE_ACCOUNT }}
+          project_id: ${{ env.FIREBASE_PROJECT_ID }}
+      - name: Publicar apenas o site configurado
+        run: |
+          set -euo pipefail
+          firebase target:apply hosting website "$FIREBASE_HOSTING_SITE_ID" --project "$FIREBASE_PROJECT_ID" --non-interactive
+          firebase deploy --only hosting:website --project "$FIREBASE_PROJECT_ID" --non-interactive
+      - name: Smoke pós-publicação
+        run: |
+          set -euo pipefail
+          check_site() {
+            curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 20 "$1/?release=$GITHUB_SHA" -o /tmp/roteiva-index.html
+            grep -q 'https://roteiva.com/' /tmp/roteiva-index.html
+            curl --fail --silent --show-error --retry 3 --max-time 20 "$1/sitemap-index.xml" -o /tmp/roteiva-sitemap.xml
+            grep -q 'https://roteiva.com/sitemap-0.xml' /tmp/roteiva-sitemap.xml
+          }
+          check_site "https://$FIREBASE_HOSTING_SITE_ID.web.app"
+          if [[ "$PRODUCTION_DOMAIN_READY" == 'true' ]]; then
+            check_site 'https://roteiva.com'
+          fi
