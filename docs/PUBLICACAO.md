@@ -11,15 +11,15 @@
 - Service account de deploy: `roteiva-site-deploy@roteiva-site-inst-prod.iam.gserviceaccount.com`; papéis `roles/firebasehosting.admin` e `roles/serviceusage.apiKeysViewer` apenas no projeto isolado.
 - Service account de leitura futura: `roteiva-site-firestore-reader@roteiva-site-inst-prod.iam.gserviceaccount.com`; `roles/datastore.viewer` apenas no projeto isolado. Separada da identidade de deploy.
 - Variáveis do repositório configuradas: `FIREBASE_PROJECT_ID`, `FIREBASE_HOSTING_SITE_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `PRODUCTION_DEPLOY_ENABLED`, `PRODUCTION_DOMAIN_READY`. Nenhum GitHub Secret criado.
-- `PRODUCTION_DEPLOY_ENABLED=false` e `PRODUCTION_DOMAIN_READY=false` até a primeira publicação e migração do domínio.
-- WIF está provisionado. O Firebase CLI não aceitou ADC na primeira tentativa de deploy; o workflow agora troca OIDC por access token OAuth de curta duração e entrega-o ao CLI somente no passo de publicação. Essa alteração ainda precisa ser validada no próximo run.
+- `PRODUCTION_DEPLOY_ENABLED=true`; `PRODUCTION_DOMAIN_READY=false` enquanto `roteiva.com` permanecer no Hosting anterior.
+- WIF foi validado. O workflow troca OIDC por access token OAuth de curta duração e entrega-o ao Firebase CLI somente no passo de publicação. Não há chave JSON nem secret persistente.
 - O domínio ainda está ligado ao Hosting provisório: projeto `roteiva-web-prod`, site `roteiva-site-prod`. `app.roteiva.com` aponta para o Hosting da aplicação (`roteiva-web-prod`) e `api.roteiva.com` continua no Worker `roteiva-api-prod`. Os registros de email e verificação não devem ser alterados.
 
 ## Workflow
 
 `.github/workflows/site.yml` valida, compila e empacota o artefato uma única vez. No deploy, autentica por OIDC/WIF, baixa esse artefato e publica exclusivamente `hosting:website`. O target é vinculado ao `FIREBASE_HOSTING_SITE_ID` em tempo de execução; não executar `firebase deploy` sem `--only hosting:website`. O smoke compara homepage e sitemap servidos com o artefato. Após a migração, `PRODUCTION_DOMAIN_READY=true` também valida `https://roteiva.com`.
 
-Para liberar uma publicação, confirme build aprovado, WIF, projeto/site corretos e plano de rollback; depois defina `PRODUCTION_DEPLOY_ENABLED=true` e execute o workflow na `master`. Não publique localmente. O primeiro deploy deve ser confirmado em `https://roteiva-site-inst-prod.web.app` antes de qualquer alteração DNS.
+Novas publicações na `master` são feitas automaticamente depois da CI aprovada, pois `PRODUCTION_DEPLOY_ENABLED=true`. Não publique localmente. O primeiro deploy foi confirmado em `https://roteiva-site-inst-prod.web.app`; a troca de DNS continua desligada enquanto a fundação não for o site público pronto.
 
 ## Domínio e rollback
 
@@ -33,4 +33,4 @@ O Firestore é exclusivo do projeto `roteiva-site-inst-prod`; regras públicas n
 
 ## Histórico de publicação
 
-A CI da fundação passou em 24s no commit `0faf55f` ([workflow run](https://github.com/EwertonMendes/roteiva-site/actions/runs/46220307240)). Esse run validou build, SEO essencial e budgets, mas não publicou no Firebase. Registrar aqui o SHA e o link do run depois de cada publicação real.
+A primeira publicação foi concluída no commit `780cc92` ([workflow run](https://github.com/EwertonMendes/roteiva-site/actions/runs/46224046260)); os jobs de validação e Hosting passaram, incluindo smoke comparando homepage e sitemap servidos com o artefato validado. A checagem HTTP independente retornou 200 para homepage, sitemap e robots; a homepage tem canonical e título esperados. A URL `web.app` serve a fundação do site; o domínio público continua no Hosting antigo até o conteúdo estar pronto para lançamento.
