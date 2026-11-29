@@ -20,4 +20,4 @@ pnpm build
 pnpm verify
 ```
 
-A fundação não representa o design final. Publicação exclusivamente via GitHub Actions; sem DEV ou deploy local. A infraestrutura isolada usa o projeto Firebase `roteiva-site-inst-prod` e o Hosting site `roteiva-site-inst-prod`. O domínio ainda serve o site provisório do Firebase `roteiva-web-prod`; a migração será feita somente depois que o site novo estiver publicado e validado no endereço `web.app`.
+A versão disponível hoje ainda é a fundação, não o design final. Publicação exclusivamente via GitHub Actions; sem DEV ou deploy local. A infraestrutura isolada usa o projeto Firebase `roteiva-site-inst-prod` e o Hosting site `roteiva-site-inst-prod`. `roteiva.com` e `www` agora servem esse site; os próximos deploys validam também a homepage e o sitemap no domínio canônico.
