@@ -1,11 +1,39 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/cinematic.css';
+const chapters = [
+  { label: '01 / O início', title: 'Da primeira ideia à entrega final.', text: 'A plataforma de gestão audiovisual que conecta seus projetos, clientes e entregas.', },
+  { label: '02 / Organização', title: 'Menos caos. Mais criação.', text: 'Projetos, clientes e materiais organizados em um só lugar. Mais clareza sobre o que precisa acontecer agora.', },
+  { label: '03 / Colaboração', title: 'O feedback certo. No frame certo.', text: 'Compartilhe seus vídeos e reúna os comentários do cliente no instante exato da reprodução.', },
+  { label: '04 / Entrega', title: 'Da revisão à aprovação.', text: 'Acompanhe ajustes, escolhas de materiais e decisões de aprovação em um fluxo mais claro.', },
+  { label: '05 / Roteiva', title: 'Você cria. O Roteiva organiza.', text: 'Uma experiência profissional para quem vive de produzir conteúdo audiovisual.', },
+];
 ---
 <BaseLayout title="Roteiva | Gestão audiovisual" description="Organize projetos audiovisuais, colabore com clientes e simplifique revisões e aprovações de vídeos.">
-  <main id="conteudo" class="mx-auto flex min-h-svh max-w-6xl flex-col justify-center px-6 py-16">
-    <p class="mb-5 text-sm font-semibold tracking-widest uppercase text-[var(--color-muted)]">Roteiva</p>
-    <h1 class="max-w-4xl text-[clamp(2.5rem,8vw,6rem)] leading-[1.05] font-semibold tracking-tight">Sua produção audiovisual, conectada.</h1>
-    <p class="mt-6 max-w-xl text-lg text-[var(--color-muted)]">Organize projetos, colabore com clientes e simplifique revisões e aprovações de vídeos.</p>
-    <a class="mt-8 w-fit rounded-full bg-[var(--color-accent)] px-6 py-3 font-semibold text-[var(--color-background)] no-underline" href="https://app.roteiva.com/">Acessar o Roteiva</a>
+  <header class="film-nav"><a href="/" class="film-brand" aria-label="Roteiva — início">roteiva<span>.</span></a><nav aria-label="Navegação principal"><a href="#experiencia">A experiência</a><a class="film-button film-button--small" href="https://app.roteiva.com/">Entrar no Roteiva <span aria-hidden="true">↗</span></a></nav></header>
+  <main id="conteudo">
+    <div id="experiencia" class="film" data-film>
+      <div class="film-stage">
+        <div class="film-light" aria-hidden="true"></div>
+        <div class="film-device" aria-hidden="true">
+          <div class="film-poster"><div class="poster-lid"><div class="poster-screen"><img src="/cinematic/dashboard.svg" width="960" height="600" alt="" fetchpriority="high" /><img class="poster-review" src="/cinematic/review.svg" width="960" height="600" alt="" /></div></div><div class="poster-base"></div></div>
+          <canvas class="film-canvas" aria-hidden="true"></canvas>
+        </div>
+        <div class="film-copy">
+          {chapters.map((chapter,index)=><article class="film-beat" data-beat={index}>
+            <p class="film-kicker">{chapter.label}</p>
+            {index===0?<h1>{chapter.title}</h1>:<h2>{chapter.title}</h2>}
+            <p class="film-description">{chapter.text}</p>
+            {index===0&&<a class="film-button" href="https://app.roteiva.com/">Conhecer o Roteiva <span aria-hidden="true">↗</span></a>}
+          </article>)}
+        </div>
+        <div class="film-bottom" aria-hidden="true"><span class="film-hint">Role para descobrir <span>↓</span></span><div class="film-progress"><i></i></div><span class="film-index">01 / 05</span></div>
+      </div>
+    </div>
+    <footer class="film-end"><p class="film-kicker">O próximo frame é seu.</p><h2>Seu trabalho merece<br/>um fluxo melhor.</h2><p>Conheça o Roteiva e descubra uma forma mais organizada de produzir.</p><a class="film-button" href="https://app.roteiva.com/">Acessar o Roteiva <span aria-hidden="true">↗</span></a><div class="film-end-meta"><span>Roteiva</span><span>Gestão audiovisual</span></div></footer>
   </main>
 </BaseLayout>
+<script>
+  import { startFilm } from '../motion/film-bootstrap';
+  startFilm();
+</script>
