@@ -15,11 +15,13 @@ export function projectedBounds(box:THREE.Box3,camera:THREE.PerspectiveCamera){
 }
 export function poseDevices(v:number,group:THREE.Object3D,lid:THREE.Object3D,tablet:THREE.Object3D,camera:THREE.PerspectiveCamera){
   const open=ramp(v,0,.17),approach=ramp(v,.19,.43),exit=ramp(v,.64,.92),reveal=ramp(v,.74,.96);
-  lid.rotation.x=lerp(1.08,-.12,open);
+  lid.rotation.x=lerp(-.35,-110*Math.PI/180,open);
   group.rotation.set(.06-.11*approach,lerp(-.66,.08,open)+.20*Math.sin(v*Math.PI*2),.025*Math.sin(v*Math.PI));
   group.position.set(-1.32*exit,-.45,0);
   tablet.visible=reveal>0;
   tablet.rotation.set(0,lerp(-.48,-.05,reveal),0);
+  const orientation=tablet.getObjectByName('Tablet_Orientation');
+  if(orientation)orientation.rotation.z=ramp(v,.83,.96)*Math.PI/2;
   tablet.position.set(0,lerp(.16,.43,reveal),-.48);
   const narrow=camera.aspect<1.2,fit=Math.max(1,1.50/camera.aspect);
   const distance=lerp(9.6,4.9,approach)+exit*5.4;

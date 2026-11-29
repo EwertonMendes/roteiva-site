@@ -120,9 +120,13 @@ jobs:
           check_site() {
             check_file "$1" '' dist/index.html
             check_file "$1" sitemap-index.xml dist/sitemap-index.xml
-            for model in notebook tablet; do
-              check_file "$1" "cinematic/models/$model-hero-v2.glb" "dist/cinematic/models/$model-hero-v2.glb"
+            for model in laptop tablet; do
+              for lod in 0 1; do
+                path="cinematic/models/tevy/$model-v1-lod$lod.glb"
+                check_file "$1" "$path" "dist/$path"
+              done
             done
+            check_file "$1" cinematic/decoders/basis_transcoder.wasm dist/cinematic/decoders/basis_transcoder.wasm
           }
           check_site "https://$FIREBASE_HOSTING_SITE_ID.web.app"
           if [[ "$PRODUCTION_DOMAIN_READY" == 'true' ]]; then

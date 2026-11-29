@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { prepareNotebook,prepareTablet,screenUV } from './tevy-devices';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { poseDevices,ramp } from './film-layout';
 
@@ -21,20 +24,26 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement, fallback:()=>void
     geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
     textures.forEach(t=>t.dispose());environment?.dispose();renderer.dispose();
   };
-  const loader=new GLTFLoader();
+  const ktx=new KTX2Loader().setTranscoderPath('/cinematic/decoders/').setWorkerLimit(2).detectSupport(renderer);
+  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
   const imageLoader=new THREE.TextureLoader();
+  const lod=window.innerWidth<=768||window.devicePixelRatio<1?'1':'0';
   const loaded=await Promise.allSettled([
-    loader.loadAsync('/cinematic/models/notebook-hero-v2.glb'),
-    loader.loadAsync('/cinematic/models/tablet-hero-v2.glb'),
+    loader.loadAsync('/cinematic/models/tevy/laptop-v1-lod'+lod+'.glb'),
+    loader.loadAsync('/cinematic/models/tevy/tablet-v1-lod'+lod+'.glb'),
     imageLoader.loadAsync('/cinematic/dashboard.svg'),
     imageLoader.loadAsync('/cinematic/review.svg'),
     imageLoader.loadAsync('/cinematic/tablet-review.svg'),
   ] as const);
+  ktx.dispose();
   const track=(object:THREE.Object3D)=>{
     object.traverse(child=>{
       if(child instanceof THREE.Mesh){
         geometries.add(child.geometry);
-        for(const material of Array.isArray(child.material)?child.material:[child.material])materials.add(material);
+        for(const material of Array.isArray(child.material)?child.material:[child.material]){
+          materials.add(material);
+          for(const value of Object.values(material))if(value instanceof THREE.Texture)textures.add(value);
+        }
       }
     });
   };
@@ -45,36 +54,41 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement, fallback:()=>void
     }
   }
   if(loaded[0].status!=='fulfilled'||loaded[1].status!=='fulfilled'||loaded[2].status!=='fulfilled'||loaded[3].status!=='fulfilled'||loaded[4].status!=='fulfilled'){cleanup();return undefined;}
-  const group=loaded[0].value.scene,tablet=loaded[1].value.scene;
-  const lid=group.getObjectByName('Notebook_Lid');
-  const display=group.getObjectByName('Notebook_Screen');
-  const tabletDisplay=tablet.getObjectByName('Tablet_Screen');
-  if(!lid||!(display instanceof THREE.Mesh)||!(tabletDisplay instanceof THREE.Mesh)){cleanup();return undefined;}
   const dashboard=loaded[2].value,review=loaded[3].value,tabletReview=loaded[4].value;
-  for(const tex of textures){
+  for(const tex of [dashboard,review,tabletReview]){
     tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;
     tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
   }
-  const screenMaterial=new THREE.MeshBasicMaterial({map:dashboard,toneMapped:false});materials.add(screenMaterial);display.material=screenMaterial;
-  const reviewMat=new THREE.MeshBasicMaterial({map:review,toneMapped:false,transparent:true,opacity:0,depthWrite:false});materials.add(reviewMat);
-  const reviewScreen=new THREE.Mesh(display.geometry,reviewMat);reviewScreen.position.copy(display.position);reviewScreen.quaternion.copy(display.quaternion);reviewScreen.scale.copy(display.scale);reviewScreen.position.z+=.002;reviewScreen.renderOrder=1;display.parent!.add(reviewScreen);
-  const tabletScreenMaterial=new THREE.MeshBasicMaterial({map:tabletReview,toneMapped:false});materials.add(tabletScreenMaterial);tabletDisplay.material=tabletScreenMaterial;
-  // Keep dark anodized surfaces and matte keycaps from washing out under IBL.
-  for(const m of materials){
-    if(!(m instanceof THREE.MeshStandardMaterial))continue;
-    if(m.name==='Graphite satin anodized aluminium'){m.color.setRGB(.075,.080,.090);m.roughness=.39;m.metalness=.83;}
-    if(m.name==='Diamond cut edge'){m.color.setRGB(.13,.14,.155);m.roughness=.35;m.metalness=.88;}
-    if(m.name==='Graphite keyboard deck'){m.color.setRGB(.034,.036,.040);m.roughness=.53;}
-    if(m.name==='Matte charcoal keycaps'){m.color.setRGB(.009,.010,.012);m.roughness=.67;}
-    if(m.name==='Key legends'){m.color.setRGB(.48,.49,.50);}
+  let notebook:ReturnType<typeof prepareNotebook>,tabletKit:ReturnType<typeof prepareTablet>;
+  try{
+    notebook=prepareNotebook(loaded[0].value.scene);tabletKit=prepareTablet(loaded[1].value.scene);
+    geometries.add(screenUV(notebook.display,true));geometries.add(screenUV(tabletKit.display,false));
+  }catch{cleanup();return undefined;}
+  const {group,lid,display}=notebook,tablet=tabletKit.group;
+  // One screen surface per device. Blend textures in the shader, with no
+  // coplanar overlay or z-fighting. Preserve all source materials on chassis.
+  function blendScreen(first:THREE.Texture,second:THREE.Texture,portrait:boolean){
+    const mix={value:0},other={value:second};
+    const material=new THREE.MeshBasicMaterial({map:first,toneMapped:false,side:THREE.DoubleSide});
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.filmMix=mix;shader.uniforms.filmOther=other;
+      shader.fragmentShader='uniform float filmMix; uniform sampler2D filmOther;\n'+shader.fragmentShader;
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+        'vec4 filmA = texture2D(map, vMapUv); vec4 filmB = texture2D(filmOther, '+(portrait?'vec2(vMapUv.y, 1.0-vMapUv.x)':'vMapUv')+'); diffuseColor *= mix(filmA, filmB, filmMix);');
+    };
+    material.customProgramCacheKey=()=>portrait?'roteiva-portrait-blend':'roteiva-review-blend';
+    materials.add(material);return {material,mix};
   }
+  const notebookScreen=blendScreen(dashboard,review,false);
+  const tabletScreen=blendScreen(review,tabletReview,true);
+  display.material=notebookScreen.material;tabletKit.display.material=tabletScreen.material;
   scene.add(group,tablet);
   // Neutral photographic lightbox: broad reflections describe the aluminium,
   // and a narrow key/rim pair separates the silhouette from the black background.
   try{
     const pmrem=new THREE.PMREMGenerator(renderer);
     const room=new RoomEnvironment();
-    try{environment=pmrem.fromScene(room,.055);scene.environment=environment.texture;scene.environmentIntensity=.60;}
+    try{environment=pmrem.fromScene(room,.055);scene.environment=environment.texture;scene.environmentIntensity=.75;}
     finally{room.dispose();pmrem.dispose();}
   }catch{ /* direct lighting is still available if PMREM creation fails */ }
   const hemi=new THREE.HemisphereLight(0xffffff,0x303030,.42);scene.add(hemi);
@@ -86,7 +100,8 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement, fallback:()=>void
     if(!alive||!visible||document.hidden||contextLost)return;
     p=v;
     poseDevices(v,group,lid,tablet,camera);
-    reviewMat.opacity=ramp(v,.40,.52);
+    notebookScreen.mix.value=ramp(v,.40,.52);
+    tabletScreen.mix.value=ramp(v,.83,.96);
     renderer.render(scene,camera);
   };
   const render=(v:number)=>{p=v;if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw(p);});};

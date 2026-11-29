@@ -8,9 +8,9 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/prepare-decoders.mjs && astro dev",
     "check": "astro check",
-    "build": "astro build",
+    "build": "node scripts/prepare-decoders.mjs && astro build",
     "preview": "astro preview",
     "verify": "node scripts/verify-build.mjs"
   },
