@@ -1,0 +1,50 @@
+# Arquitetura e decisões técnicas — Roteiva Site
+
+Status: direção aprovada pelo proprietário; fundação em implementação. Documento vivo, versionado e fonte de verdade para humanos e agentes. Atualizar este arquivo em toda mudança arquitetural relevante, registrando motivo, impacto e alternativas. Não confundir decisões com resultados de testes.
+
+## Objetivo e escopo
+Site institucional e comercial independente da aplicação Roteiva, no domínio https://roteiva.com, com identidade original, experiência audiovisual premium inspirada na Apple, Linear, Stripe e Frame.io. Priorizar conversão, clareza, SEO, acessibilidade, segurança, performance real e manutenção. Não copiar marcas ou inventar funcionalidades, preços, clientes ou depoimentos. Usar interfaces reais anonimizadas ou dados sintéticos.
+
+## ADR-001 — arquitetura
+Astro SSG + TypeScript estrito + Vite + pnpm + Node LTS. HTML semântico pré-renderizado, progressive enhancement e JS mínimo; ilhas ou módulos TS isolados apenas para interatividade. CSS nativo, Tailwind via Vite, tokens CSS, Grid, container queries, clamp, fontes locais variáveis WOFF2 e Lucide quando necessário. Não incluir React, Angular, Nx, Module Federation, Next ou outro framework sem justificativa. Priorizar transições nativas; ClientRouter apenas se houver benefício demonstrado. Componentes Astro de layout, SEO, navegação, botões, mídia, cards, motion e conteúdo; design system próprio alinhado à marca.
+
+## ADR-002 — direção de arte e motion
+Narrativa sugerida: impacto e proposta de valor; organização de projetos/clientes; revisão de vídeo e feedback temporal; aprovação e entrega; ecossistema; conversão. Direção cinematográfica, luz, perspectiva, hierarquia, espaços generosos, tipografia e composição responsiva. Não sacrificar texto ou CTA por efeito.
+Hierarquia de escolha: CSS/WAAPI e CSS 3D primeiro; GSAP + ScrollTrigger para coreografia complexa; Three.js vanilla/WebGL 2 para cenas realmente tridimensionais; Canvas 2D com sequências pré-renderizadas ou vídeo para cenas cinematográficas. SplitText, Flip, MorphSVG, DrawSVG e outros apenas conforme necessidade/licença. Lenis/ScrollSmoother opcionais mediante teste; scroll nativo por padrão. WebGPU/TSL experimental; não requisito. Sem duplicar bibliotecas de animação.
+Motion Lab antes da homepage definitiva: comparar CSS 3D, WebGL e sequências em aparelhos reais; medir CPU/GPU, frames, memória, transferência, bateria, comportamento Safari e toque. Usar Blender para produção, glTF Transform, Meshopt ou Draco, KTX2/Basis, HDRI/PBR quando justificado; FFmpeg, Sharp/astro:assets, SVGO, FontTools conforme necessidade.
+Adaptar composição, câmera, texturas, DPR e efeitos, não apenas escala. Poster estático imediatamente disponível; carregar runtime e assets por demanda, sem competir com LCP; interromper fora da viewport/aba oculta; render sob demanda; liberar geometria, textura, listeners, timelines e frames; tratar perda de contexto; limitar contextos WebGL e cache de frames. Não depender de detecção exclusiva de largura de tela. Respeitar prefers-reduced-motion, oferecer experiência estática completa, sem scroll hijacking. Objetivo 60 FPS em aparelhos de referência; 120 FPS apenas quando suportado, nunca garantia.
+
+## ADR-003 — SEO e conteúdo
+HTML indexável com conteúdo fora de canvas; título, descrição, canonical, Open Graph, Twitter Card, lang pt-BR, headings, links rastreáveis, status HTTP reais, sitemap, robots, RSS quando houver artigos; hreflang só quando houver traduções reais. SEO.astro central, dados estruturados JSON-LD coerentes com conteúdo: Organization, WebSite, SoftwareApplication, BreadcrumbList, BlogPosting/Article, VideoObject e Person quando aplicáveis. Nunca fabricar avaliações ou prometer rich results. FAQ não implica rich snippet; llms.txt opcional, não fator de ranking comprovado. Conteúdo original, autoria, fontes, revisão, intenção de busca e links internos; SEO/AEO/GEO com clareza. Search Console, PageSpeed Insights e dados reais após lançamento.
+Arquitetura candidata (validar produto e pesquisa de palavras-chave): /funcionalidades/{gestao-de-projetos,gestao-de-clientes,revisao-de-videos,aprovacao-de-videos,compartilhamento-de-arquivos}/; /para/{videomakers,produtoras-audiovisuais,editores-de-video,agencias}/; /recursos/, /blog/[slug]/, /planos/, /sobre/, /contato/, /suporte/, /privacidade/, /termos/. Não criar páginas vazias ou duplicadas só para SEO. Preservar URLs relevantes e planejar redirects na migração.
+
+## ADR-004 — qualidade e acessibilidade
+WCAG 2.2 AA, mais critérios de movimento quando aplicáveis. Teclado, foco visível, contraste, zoom, toque, semântica, leitores de tela, alternativas para canvas/vídeo, legendas, pausa de movimento, formulários acessíveis. Testar sem JS e com movimento reduzido. Auditar de 320px a 4K, orientação, Safari/iOS e Android reais, Chromium/Firefox/WebKit; automação não comprova conformidade integral.
+Metas internas (não medições nem garantias): Lighthouse mobile Performance 95–100, A11y/SEO/Best Practices 100; campo p75 LCP <=1,5s, INP <=100ms, CLS <=0,02; limites bons oficiais 2,5s/200ms/0,1. TBT laboratório <=100ms. Orçamentos iniciais comprimidos: HTML 40KB, CSS 30KB, JS crítico 60KB (blog 20KB), hero mobile 200KB/desktop 350KB, fontes 100KB, transferência crítica mobile 500KB; terceiros bloqueantes zero. Assets tardios têm budgets próprios. Medir laboratório e campo separadamente; validar regressões e ajustar orçamentos com evidências.
+CI enxuta: instalação determinística/cache, astro check, build estático e smoke/budget essencial; evitar matrizes e testes redundantes. Vitest apenas lógica relevante; Playwright/axe para fluxos reais; Lighthouse CI em páginas representativas quando existir experiência final, Unlighthouse e WebPageTest sob demanda antes de releases relevantes. Não instalar ferramentas sem uso. Testes de regressão visual quando componentes reais existirem. Não transformar auditorias pesadas em custo de toda alteração.
+
+## ADR-005 — Firebase e publicação
+Repositório EwertonMendes/roteiva-site separado da aplicação. Apenas PROD, sem DEV, conforme decisão mais recente do proprietário. GitHub Actions é o caminho de build e publicação. Firebase Hosting estático/CDN, domínio roteiva.com. Projeto Firebase separado da aplicação, identificadores a confirmar. Não sobrescrever site provisório antes de aprovação explícita da primeira publicação. Sem provisionamento ou alteração DNS nesta fundação.
+Firestore será fonte editorial futura: posts, categories, authors, siteSettings, media e leads apenas se necessário. Firebase Auth para painel editorial protegido e Storage para mídia. Astro Content Collections com loader servidor/build para artigos publicados; validar schema, sanitizar conteúdo, nunca publicar rascunhos, não levar SDK ou credenciais ao browser. Sem leitura Firestore por visita. Publicação editorial aciona build autenticado com controle de concorrência; último deploy permanece se build falhar. Definir regras deny-by-default, menor privilégio, IAM, backups e fluxo de revisão antes de integrar. Não criar banco, Functions ou recursos pagos por antecipação.
+CI para PRs e branch principal, deploy somente após validações, com environment production e destino explicitamente configurado; OIDC/Workload Identity Federation preferido, sem chaves persistentes, separar credenciais de build e deploy. Nenhum segredo no Git (repo público). Deploy apenas hosting, sem tocar app, DB ou rules. Rollback por release anterior no Firebase. Remover workflows temporários após uso. Sem deploy local.
+
+## ADR-006 — skills e governança
+Direção de arte, Astro, SEO técnico/editorial, performance, motion cinematográfico, Three.js, motion responsivo, image sequences, assets, acessibilidade, design system, conversão, Firebase CMS, QA e segurança de deploy são competências a versionar conforme implementação. Referências externas a revisar antes de incorporar: Anthropic frontend-design, Vercel web-design-guidelines, Chrome DevTools MCP. AGENTS.md aponta para este documento; agentes devem justificar novas dependências e nunca afirmar resultados sem evidência.
+Etapas: fundação; pesquisa de mercado/SEO; direção de arte; Motion Lab; protótipo desktop/mobile; implementação; blog/painel; homologação; lançamento e acompanhamento. Não confundir scaffold com site final.
+
+## Referências
+- https://docs.astro.build/en/concepts/islands/
+- https://docs.astro.build/en/guides/content-collections/
+- https://docs.astro.build/en/guides/deploy/firebase/
+- https://gsap.com/docs/v3/Plugins/ScrollTrigger/
+- https://threejs.org/manual/en/cleanup.html
+- https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices
+- https://gltf-transform.dev/
+- https://web.dev/articles/vitals
+- https://developers.google.com/search/docs
+- https://www.w3.org/TR/WCAG22/
+- https://firebase.google.com/docs/hosting
+- https://firebase.google.com/docs/cli
+- https://github.com/google-github-actions/auth
+- https://github.com/GoogleChrome/lighthouse-ci
+- https://unlighthouse.dev/
