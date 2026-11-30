@@ -7,7 +7,7 @@ body{font-family:Ubuntu,system-ui,sans-serif;background:#080808;color:#f1f1f1}
 .film-button{display:inline-flex;align-items:center;justify-content:center;gap:14px;background:#f5f5f5;color:#151515;border-radius:100px;padding:13px 22px;font-weight:600;font-size:14px;line-height:1.35;text-decoration:none;min-height:44px;transition:background .2s,transform .2s}.film-button:hover{background:#dcdcdc;transform:translateY(-2px)}.film-button--small{padding:10px 16px;font-size:12px}
 .film{position:relative}.film-stage{position:relative;min-height:calc(100svh - 72px);isolation:isolate;display:flex;flex-direction:column;align-items:center;overflow:clip;padding:45px 20px}.film-light{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 68%,#292929 0, #111 36%,#080808 73%);pointer-events:none}
 .film-device{width:min(100%,1050px);height:clamp(245px,53svh,560px);position:relative;display:grid;place-items:center;order:2;margin:15px auto 25px;perspective:1100px;pointer-events:none}
-.film-canvas{width:100%;height:100%;position:absolute;inset:0;display:block;opacity:0}.film.has-webgl .film-canvas{opacity:1}.film.has-webgl .film-preview{opacity:0}
+.film-canvas{width:100%;height:100%;position:absolute;inset:0;display:block;opacity:0}.film.has-sequence .film-canvas{opacity:1}.film.has-sequence .film-preview{opacity:0}
 .film-copy{width:min(100%,880px);position:relative;order:1;text-align:center;z-index:2}.film-beat{margin:0 auto 2rem;max-width:850px}.film-kicker{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#a3a3a3;margin:0 0 13px}.film-beat h1,.film-beat h2,.film-end h2{font-size:clamp(2.4rem,6.1vw,6rem);line-height:1.01;letter-spacing:-.055em;font-weight:700;margin:0;text-wrap:balance}.film-description,.film-end>p:not(.film-kicker){font-size:clamp(.95rem,1.35vw,1.2rem);line-height:1.55;max-width:580px;margin:16px auto 20px;color:#b7b7b7;text-wrap:pretty}
 .film-bottom{display:none}.film-progress{height:2px;background:#ffffff26;flex:1;max-width:250px}.film-progress i{display:block;height:100%;width:100%;background:#fff;transform:scaleX(var(--film-progress,0));transform-origin:left}.film-hint{color:#aaa;font-size:11px;letter-spacing:.08em}.film-hint span{padding-left:6px}
 .film-motion .film{height:580svh}.film-motion .film .film-stage{position:sticky;top:0;height:100svh;min-height:0;padding:clamp(22px,4vh,50px) 20px 38px;justify-content:space-between}.film-motion .film .film-copy{height:clamp(220px,35svh,300px);flex-shrink:0}.film-motion .film .film-beat{position:absolute;inset:0;margin:0 auto;opacity:0;transform:translateY(10px);pointer-events:none;}.film-motion .film .film-beat[data-active]{opacity:1;transform:none;;pointer-events:auto}.film-motion .film .film-device{flex:1;min-height:0;max-height:none;height:auto;width:min(100%,1300px);margin:0}.film-motion .film .film-bottom{display:flex;align-items:center;justify-content:center;gap:18px;position:absolute;bottom:18px;left:clamp(18px,5vw,80px);right:clamp(18px,5vw,80px)}
@@ -28,5 +28,15 @@ body{font-family:Ubuntu,system-ui,sans-serif;background:#080808;color:#f1f1f1}
 
 .film-preview{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .15s ease}
 .film-preview img{width:100%;height:100%;object-fit:contain;display:block}
-.film.has-webgl .film-preview{opacity:0}
+.film.has-sequence .film-preview{opacity:0}
 @media(prefers-reduced-motion:reduce){.film-preview{transition:none}}
+
+/* Only the device canvas is composited; never capture or duplicate HTML text/CTA. */
+.film-preview{transition:none}
+.film-motion .film-beat:not([data-active]){opacity:0!important;visibility:hidden;pointer-events:none}
+.film-motion .film-beat[data-active]{visibility:visible}
+.film-motion .film .film-copy{height:clamp(285px,39svh,380px)}
+.film-motion .film .film-device{width:min(100%,1440px)}
+.film-motion .film .film-stage{padding-bottom:40px}
+@media(max-width:600px){.film-motion .film .film-copy{height:clamp(255px,38svh,325px)}}
+@media(max-height:540px) and (orientation:landscape){.film-motion .film .film-copy{height:auto}.film-motion .film-beat:not([data-active]){opacity:1!important;visibility:visible;pointer-events:auto}}

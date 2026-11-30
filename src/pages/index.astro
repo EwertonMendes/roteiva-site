@@ -2,7 +2,8 @@
 import SiteHeader from '../components/SiteHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/cinematic.css';
-import { posters } from '../motion/assets';
+import sequence from '../motion/sequence-manifest.json';
+const { mobile,desktop }=sequence.profiles;
 const chapters = [
   { label: 'O início', title: 'Da primeira ideia à entrega final.', text: 'A plataforma de gestão audiovisual que conecta seus projetos, clientes e entregas.', },
   { label: 'Organização', title: 'Menos caos. Mais criação.', text: 'Projetos, clientes e materiais organizados em um só lugar. Mais clareza sobre o que precisa acontecer agora.', },
@@ -12,13 +13,17 @@ const chapters = [
 ];
 ---
 <BaseLayout title="Roteiva | Gestão audiovisual" description="Organize projetos audiovisuais, colabore com clientes e simplifique revisões e aprovações de vídeos.">
-  <script slot="head" is:inline>
+  <Fragment slot="head">
+  <script is:inline>
     // Select the scroll geometry before the body can paint. Without JS, all chapters remain readable.
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
         !matchMedia('(max-height: 540px) and (orientation: landscape)').matches) {
       document.documentElement.classList.add('film-motion');
     }
   </script>
+    <link rel="preload" as="image" href={mobile.low[0]!.url} media="(max-width: 768px) and (orientation: portrait) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
+    <link rel="preload" as="image" href={desktop.low[0]!.url} media="(min-width: 769px) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
+  </Fragment>
   <SiteHeader />
   <main id="conteudo">
     <div id="experiencia" class="film" data-film>
@@ -26,8 +31,8 @@ const chapters = [
         <div class="film-light" aria-hidden="true"></div>
         <div class="film-device" aria-hidden="true">
           <picture class="film-preview" data-film-preview>
-            <source media="(max-width: 768px)" srcset={posters.mobile[0]} width="358" height="471" />
-            <img src={posters.desktop[0]} width="1300" height="526" alt="" fetchpriority="high" decoding="async" />
+            <source media="(max-width: 768px) and (orientation: portrait)" srcset={mobile.poster.url} width={mobile.width} height={mobile.height} />
+            <img src={desktop.poster.url} width={desktop.width} height={desktop.height} alt="" fetchpriority="high" decoding="async" />
           </picture>
           <canvas class="film-canvas" aria-hidden="true"></canvas>
         </div>

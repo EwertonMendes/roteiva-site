@@ -151,7 +151,14 @@ jobs:
             check_file "$1" favicon.svg dist/favicon.svg
             while IFS= read -r -d '' file; do
               check_file "$1" "${file#dist/}" "$file"
-            done < <(find dist/cinematic/versioned dist/brand/versioned -type f -print0)
+            done < <(find dist/cinematic/versioned dist/brand/versioned -type f ! -name "film-*-high-*" ! -name "film-*-low-*" -print0)
+            for profile in desktop mobile; do
+              for quality in low high; do
+                file="$(find dist/cinematic/versioned -name "film-$profile-$quality-00-*.webp" -print -quit)"
+                test -n "$file"
+                check_file "$1" "${file#dist/}" "$file"
+              done
+            done
           }
           check_site "https://$FIREBASE_HOSTING_SITE_ID.web.app"
           if [[ "$PRODUCTION_DOMAIN_READY" == 'true' ]]; then

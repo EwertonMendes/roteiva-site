@@ -47,26 +47,49 @@ try{
    for(const mobile of [false,true]){
      const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile});
      const errors=[],requests=[];
+     const cdp=await page.context().newCDPSession(page);
+     await cdp.send('Network.enable');
+     await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+     await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:100,downloadThroughput:200000,uploadThroughput:100000});
      page.on('pageerror',e=>errors.push(e.message));
      page.on('console',m=>{if(m.type()==='error')console.error('Browser console',m.text());});
      page.on('response',r=>{if(r.status()>=400)console.error('HTTP '+r.status(),r.url());});
      page.on('request',r=>requests.push(r.url()));
-     await page.goto(url,{waitUntil:'networkidle'});
+     await page.goto(url,{waitUntil:'domcontentloaded'});
      const label=mobile?'mobile':'desktop';
      assert.ok(await page.locator('h1').isVisible());
-     await page.screenshot({path:path.join(output,label+'-initial.png')});
+     const canvas=page.locator('.film-canvas');
      const progress=async p=>page.evaluate(p=>{const root=document.querySelector('[data-film]'),stage=root.querySelector('.film-stage');window.scrollTo(0,root.getBoundingClientRect().top+scrollY+(root.offsetHeight-stage.offsetHeight)*p);},p);
+     // Start scrolling immediately after DOMContentLoaded, without waiting for network idle.
+     const t=Date.now();await progress(.08);
+     await page.waitForFunction(()=>Number(document.querySelector('.film-canvas').dataset.frame)>=10,{},{timeout:2500});
+     console.log(label+' first scroll response '+(Date.now()-t)+' ms');
+     await page.screenshot({path:path.join(output,label+'-opening.png')});
      await progress(.16);
-     await page.waitForFunction(()=>document.querySelector('[data-film]').classList.contains('has-webgl'),{},{timeout:90000});
-     assert.ok(requests.some(u=>u.includes('laptop-v1-lod')),'Notebook not requested');
-     assert.ok(!requests.some(u=>u.includes('tablet-v1-lod')),'Tablet requested before its chapter');
+     await page.waitForFunction(()=>Math.abs(Number(document.querySelector('.film-canvas').dataset.frame)-24)<=2,{},{timeout:5000});
      await page.screenshot({path:path.join(output,label+'-notebook.png')});
      await progress(.95);
-     await page.waitForFunction(()=>document.querySelector('[data-beat="4"]').hasAttribute('data-active'),{},{timeout:15000});
-     await page.waitForFunction(()=>document.querySelector('[data-film]').classList.contains('has-webgl'),{},{timeout:90000});
-     assert.ok(requests.some(u=>u.includes('tablet-v1-lod')),'Tablet not requested');
+     await page.waitForFunction(()=>Math.abs(Number(document.querySelector('.film-canvas').dataset.frame)-143)<=2,{},{timeout:15000});
      assert.equal(await page.locator('[data-beat]:not([data-active])').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).opacity==='0')),true,'Inactive chapters overlap');
+     await page.waitForFunction(()=>document.querySelector('.film-canvas').dataset.quality==='high',{},{timeout:15000});
      await page.screenshot({path:path.join(output,label+'-final.png')});
+     await progress(.03);
+     await page.waitForFunction(()=>Math.abs(Number(document.querySelector('.film-canvas').dataset.frame)-5)<=2,{},{timeout:1500});
+     await progress(0);
+     await page.waitForFunction(()=>Number(document.querySelector('.film-canvas').dataset.frame)===0,{},{timeout:1500});
+     assert.equal(await page.locator('[data-film]').evaluate(el=>el.classList.contains('has-sequence')),false,'Initial poster must remain sharp');
+     await page.screenshot({path:path.join(output,label+'-initial.png')});
+     // Sweep across the full sequence and back; every sampled scroll must advance the visual pose.
+     const samples=[];
+     for(const p of [.10,.20,.30,.40,.50,.60,.70,.80,.90,.80,.60,.40,.20]){
+       const start=Date.now();await progress(p);
+       const target=Math.round(p*150);
+       await page.waitForFunction(target=>Math.abs(Number(document.querySelector('.film-canvas').dataset.frame)-target)<=2,target,{timeout:1800});
+       samples.push(Date.now()-start);
+     }
+     console.log(label+' seek samples ms '+JSON.stringify(samples));
+     assert.ok(!requests.some(u=>/\.glb|\.wasm|film-world/.test(u)),'Runtime loaded 3D engine');
+     assert.ok(await canvas.evaluate(c=>!!c.getContext('2d')),'Canvas 2D required');
      assert.deepEqual(errors,[],'Browser page errors');
      await page.close();
    }
@@ -75,7 +98,7 @@ try{
    await reduced.goto(url,{waitUntil:'networkidle'});
    assert.equal(await reduced.locator('html').evaluate(el=>el.classList.contains('film-motion')),false);
    assert.equal(await reduced.locator('.film-beat').count(),5);
-   assert.ok(!reducedRequests.some(u=>u.includes('.glb')),'Reduced motion requested WebGL assets');
+   assert.ok(!reducedRequests.some(u=>/\.glb|\.wasm|film-.*-(low|high)-/.test(u)),'Reduced motion requested animation assets');
    await reduced.close();
    const nojs=await browser.newPage({javaScriptEnabled:false});
    await nojs.goto(url);assert.equal(await nojs.locator('.film-beat').count(),5);
