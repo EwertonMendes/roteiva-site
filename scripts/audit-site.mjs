@@ -55,6 +55,17 @@ try{
      page.on('console',m=>{if(m.type()==='error')console.error('Browser console',m.text());});
      page.on('response',r=>{if(r.status()>=400)console.error('HTTP '+r.status(),r.url());});
      page.on('request',r=>requests.push(r.url()));
+     // Capture both animation edges inside the browser, without a race between separate
+     // Playwright calls on a heavily loaded software GPU runner.
+     await page.addInitScript(()=>{
+       window.__lensEvents=[];
+       const record=event=>{
+         if(event.animationName!=='iris-open')return;
+         window.__lensEvents.push({type:event.type,locked:document.documentElement.classList.contains('lens-active'),inert:document.querySelector('main')?.inert,state:document.querySelector('[data-cinematic-intro]')?.dataset.state,y:scrollY,time:performance.now()});
+       };
+       document.addEventListener('animationstart',record,true);
+       document.addEventListener('animationend',record,true);
+     });
      await page.goto(url,{waitUntil:'domcontentloaded'});
      const label=mobile?'mobile':'desktop';
      assert.ok(await page.locator('h1').isVisible());
@@ -70,11 +81,22 @@ try{
      assert.equal(await page.evaluate(()=>scrollY),0,'User scroll blocked during loading');
      await page.screenshot({path:path.join(output,label+'-intro.png')});
      const started=Date.now();
-     await page.waitForFunction(()=>document.querySelector('[data-cinematic-intro]').dataset.state==='dive',{},{timeout:22000});
-     assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('lens-active')),true,'Lock remains during lens dive');
-     await page.screenshot({path:path.join(output,label+'-dive.png')});
-     await page.waitForFunction(()=>document.querySelector('[data-film]').classList.contains('has-webgl'),{},{timeout:46000});
-     await page.waitForFunction(()=>document.querySelector('[data-film]').dataset.phase==='interactive',{},{timeout:5000});
+     await page.waitForFunction(()=>window.__lensEvents.some(e=>e.type==='animationstart'),{},{timeout:25000});
+     // A screenshot is evidence only; do not require the transient state to survive another CDP roundtrip.
+     if(await overlay.isVisible())await page.screenshot({path:path.join(output,label+'-dive.png')});
+     await page.waitForFunction(()=>document.querySelector('[data-film]').dataset.phase==='interactive',{},{timeout:6000});
+     const edges=await page.evaluate(()=>window.__lensEvents);
+     for(const type of ['animationstart','animationend']){
+       const edge=edges.find(e=>e.type===type);
+       assert.ok(edge,'Missing iris '+type);
+       assert.equal(edge.locked,true,'Scroll lock at '+type);
+       assert.equal(edge.inert,true,'Background interaction lock at '+type);
+       assert.equal(edge.state,'dive','Lens state at '+type);
+       assert.equal(edge.y,0,'Scroll position at '+type);
+     }
+     assert.equal(await overlay.getAttribute('data-state'),'closed','Transient dive state cleared');
+     assert.equal(await root.evaluate(el=>el.classList.contains('has-webgl')),true,'Actual 3D scene ready');
+     console.log(label+' lens edges '+JSON.stringify(edges));
      assert.equal(await overlay.isVisible(),false,'Lens is dismissed after reveal');
      assert.equal(await page.locator('main').evaluate(el=>el.inert),false,'Underlying content unlocked');
      assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).overflow),'visible','Scroll unlocked');
