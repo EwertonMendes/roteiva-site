@@ -34,3 +34,5 @@ O Firestore é exclusivo do projeto `roteiva-site-inst-prod`; regras públicas n
 ## Histórico de publicação
 
 A primeira publicação foi concluída no commit `780cc92` ([workflow run](https://github.com/EwertonMendes/roteiva-site/actions/runs/46224046260)); os jobs de validação e Hosting passaram, incluindo smoke comparando homepage e sitemap servidos com o artefato validado. Após a migração, a checagem HTTP retornou 200 para homepage, sitemap e robots, 404 para rota inexistente e 301 de `www` para a raiz; o HTTPS está ativo e o canonical aponta para `https://roteiva.com/`.
+
+A auditoria de performance usa a prévia local do artefato da CI, sem criar DEV permanente. Os relatórios ficam como artefatos da execução. O deploy continua restrito ao Firebase Hosting do site.

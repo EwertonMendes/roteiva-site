@@ -16,8 +16,8 @@ for(const f of files){if(f.endsWith('.css'))css+=await size(f);if(f.endsWith('.j
 const visited=new Set();
 async function visit(f){if(visited.has(f))return;visited.add(f);const source=await readFile('dist/_astro/'+f,'utf8');initial+=gzipSync(source).length;for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*)["']\.\/([^"']+\.js)["']/g)){if(files.includes(match[1]))await visit(match[1]);}}
 for(const match of html.matchAll(/(?:src|href)="\/_astro\/([^"]+\.js)"/g)){if(files.includes(match[1]))await visit(match[1]);}
-assert.ok(css<=30*1024,'CSS > 30 KiB gzip');
-assert.ok(initial<=60*1024,'JS inicial > 60 KiB gzip');
+assert.ok(css<=15*1024,'CSS > 15 KiB gzip');
+assert.ok(initial<=10*1024,'JS inicial > 10 KiB gzip');
 assert.ok(js<=450*1024,'JS total incluindo 3D tardio > 450 KiB gzip');
 assert.match(await readFile('dist/404.html','utf8'),/noindex/);
 assert.match(await readFile('dist/robots.txt','utf8'),/https:\/\/roteiva\.com\/sitemap-index\.xml/);

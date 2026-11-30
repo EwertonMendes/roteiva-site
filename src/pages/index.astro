@@ -11,17 +11,24 @@ const chapters = [
 ];
 ---
 <BaseLayout title="Roteiva | Gestão audiovisual" description="Organize projetos audiovisuais, colabore com clientes e simplifique revisões e aprovações de vídeos.">
+  <script slot="head" is:inline>
+    // Select the scroll geometry before the body can paint. Without JS, all chapters remain readable.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !matchMedia('(max-height: 540px) and (orientation: landscape)').matches) {
+      document.documentElement.classList.add('film-motion');
+    }
+  </script>
   <SiteHeader />
   <main id="conteudo">
     <div id="experiencia" class="film" data-film>
       <div class="film-stage">
         <div class="film-light" aria-hidden="true"></div>
         <div class="film-device" aria-hidden="true">
-          <div class="film-poster"><div class="poster-lid"><div class="poster-screen"><img src="/cinematic/screens/projects-v1.webp" width="1600" height="1000" alt="" fetchpriority="high" /><img class="poster-review" src="/cinematic/screens/review-v1.webp" width="1600" height="1000" alt="" /></div></div><div class="poster-base"></div></div>
+          <div class="film-poster"><div class="poster-lid"><div class="poster-screen"><img src="/cinematic/screens/projects-v1.webp" width="1600" height="1000" alt="" fetchpriority="high" /><img class="poster-review" data-src="/cinematic/screens/review-v1.webp" width="1600" height="1000" alt="" /></div></div><div class="poster-base"></div><div class="poster-tablet"><img data-src="/cinematic/screens/overview-portrait-v1.webp" alt="" /></div></div>
           <canvas class="film-canvas" aria-hidden="true"></canvas>
         </div>
         <div class="film-copy">
-          {chapters.map((chapter,index)=><article class="film-beat" data-beat={index}>
+          {chapters.map((chapter,index)=><article class="film-beat" data-beat={index} data-active={index===0 ? true : undefined}>
             <p class="film-kicker">{chapter.label}</p>
             {index===0?<h1>{chapter.title}</h1>:<h2>{chapter.title}</h2>}
             <p class="film-description">{chapter.text}</p>
