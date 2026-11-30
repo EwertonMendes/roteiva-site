@@ -73,6 +73,9 @@ try{
      const progress=async p=>page.evaluate(p=>{const root=document.querySelector('[data-film]'),stage=root.querySelector('.film-stage');window.scrollTo(0,root.getBoundingClientRect().top+scrollY+(root.offsetHeight-stage.offsetHeight)*p);},p);
      const overlay=page.locator('[data-cinematic-intro]');
      assert.ok(await overlay.isVisible(),'Fullscreen lens must be visible');
+     assert.equal(await overlay.locator('button').count(),0,'No visible skip button');
+     assert.equal(await overlay.locator('.lens-progress').count(),0,'No traditional progress bar');
+     assert.equal(await overlay.locator('[data-optical-mask] image').count(),2,'Both optical layers must be inside the same iris mask');
      assert.equal(await page.locator('main').evaluate(el=>el.inert),true,'Underlying content is inert');
      assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).overflow),'hidden','Scroll lock');
      const bounds=await overlay.boundingBox();
@@ -86,6 +89,8 @@ try{
      if(await overlay.isVisible())await page.screenshot({path:path.join(output,label+'-dive.png')});
      await page.waitForFunction(()=>document.querySelector('[data-film]').dataset.phase==='interactive',{},{timeout:6000});
      const edges=await page.evaluate(()=>window.__lensEvents);
+     assert.ok(requests.some(u=>/optics-barrel-.*\.webp/.test(u)),'Rendered barrel asset missing');
+     assert.ok(requests.some(u=>/optics-glass-.*\.webp/.test(u)),'Rendered glass asset missing');
      for(const type of ['animationstart','animationend']){
        const edge=edges.find(e=>e.type===type);
        assert.ok(edge,'Missing iris '+type);
@@ -118,6 +123,32 @@ try{
      assert.deepEqual(errors,[],'Browser page errors');
      await page.close();
    }
+   // Pixel-level proof of the optical window: put a high-contrast test surface behind
+   // the real mask, freeze the animation mid-dive, and check center vs corner.
+   // This is a separate browser test, never part of the production document or Lighthouse.
+   const optical=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+   await optical.route('**/*.glb',async route=>{await delay(10000);await route.abort().catch(()=>{});});
+   await optical.goto(url,{waitUntil:'domcontentloaded'});
+   await optical.locator('[data-cinematic-intro]').waitFor({state:'visible'});
+   await optical.evaluate(async()=>{
+     const marker=document.createElement('div');marker.style.cssText='position:fixed;inset:0;background:rgb(255,0,51);z-index:999;pointer-events:none';document.body.append(marker);
+     const overlay=document.querySelector('[data-cinematic-intro]');
+     overlay.dataset.state='dive';
+     await new Promise(requestAnimationFrame);
+     for(const animation of overlay.getAnimations({subtree:true})){animation.pause();animation.currentTime=420;}
+     await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
+   });
+   const proof=await optical.screenshot({path:path.join(output,'optical-window-proof.png')});
+   const pixels=await optical.evaluate(async data=>{
+     const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+     const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+     const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+     return {center:[...ctx.getImageData(Math.floor(image.width/2),Math.floor(image.height/2),1,1).data],corner:[...ctx.getImageData(3,3,1,1).data]};
+   },proof.toString('base64'));
+   assert.ok(pixels.center[0]>240&&pixels.center[1]<15&&pixels.center[2]>40,'Live content must be visible inside lens');
+   assert.ok(pixels.corner[0]<100,'Outer mask must remain opaque during dive');
+   console.log('Optical window pixel proof '+JSON.stringify(pixels));
+   await optical.close();
    const blocked=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    await blocked.route('**/*.glb',route=>route.abort());
    await blocked.goto(url,{waitUntil:'domcontentloaded'});
@@ -128,7 +159,9 @@ try{
    const skipped=await browser.newPage();
    await skipped.route('**/*.glb',async route=>{await delay(2000);await route.abort().catch(()=>{});});
    await skipped.goto(url,{waitUntil:'domcontentloaded'});
-   await skipped.getByRole('button',{name:'Entrar sem animação'}).click();
+   assert.equal(await skipped.locator('[data-cinematic-intro] button').count(),0);
+   await skipped.locator('[data-cinematic-intro]').focus();
+   await skipped.keyboard.press('Escape');
    await skipped.waitForFunction(()=>document.querySelector('[data-film]').dataset.phase==='fallback');
    assert.equal(await skipped.locator('main').evaluate(el=>el.inert),false);
    await skipped.close();
