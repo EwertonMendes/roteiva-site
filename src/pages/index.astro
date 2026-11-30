@@ -2,6 +2,8 @@
 import SiteHeader from '../components/SiteHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/cinematic.css';
+import '../styles/cinematic-intro.css';
+import CinematicIntro from '../components/cinematic/CinematicIntro.astro';
 import sequence from '../motion/sequence-manifest.json';
 const { mobile,desktop }=sequence.profiles;
 const chapters = [
@@ -21,12 +23,10 @@ const chapters = [
       document.documentElement.classList.add('film-motion');
     }
   </script>
-    <link rel="preload" as="image" href={mobile.low[0]!.url} media="(max-width: 768px) and (orientation: portrait) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
-    <link rel="preload" as="image" href={desktop.low[0]!.url} media="(min-width: 769px) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
   </Fragment>
   <SiteHeader />
   <main id="conteudo">
-    <div id="experiencia" class="film" data-film>
+    <div id="experiencia" class="film" data-film data-phase="boot">
       <div class="film-stage">
         <div class="film-light" aria-hidden="true"></div>
         <div class="film-device" aria-hidden="true">
@@ -35,7 +35,9 @@ const chapters = [
             <img src={desktop.poster.url} width={desktop.width} height={desktop.height} alt="" fetchpriority="high" decoding="async" />
           </picture>
           <canvas class="film-canvas" aria-hidden="true"></canvas>
+          <CinematicIntro />
         </div>
+        <span class="film-sr-only" role="status" data-scene-status></span>
         <div class="film-copy">
           {chapters.map((chapter,index)=><article class="film-beat" data-beat={index} data-active={index===0 ? true : undefined}>
             <p class="film-kicker">{chapter.label}</p>
