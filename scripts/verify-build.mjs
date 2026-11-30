@@ -46,11 +46,24 @@ for(const name of ['projects-v1','review-v1','overview-portrait-v1']){
  console.log(name+' WebP: '+image.length+' bytes');
 }
 assert.ok(screenBytes<700*1024,'Product screenshots exceed 700 KiB');
-assert.match(html,/\/cinematic\/screens\/projects-v1\.webp/);
-assert.match(html,/\/cinematic\/screens\/review-v1\.webp/);
+assert.match(html,/data-film-preview/);
 
 assert.doesNotMatch(html,/\d{2}\s*\/\s*(?:O início|Organização|Colaboração|Entrega|Roteiva)|film-index/);
-assert.match(html,/\/brand\/roteiva-wordmark-white\.svg/);
+assert.match(html,/\/brand\/versioned\/roteiva-wordmark-white-[a-f0-9]{12}\.svg/);
 assert.match(html,/href="\/planos\/"/);assert.match(html,/href="\/blog\/"/);
 assert.equal(createHash('sha256').update(await readFile('dist/brand/roteiva-wordmark-white.svg')).digest('hex').length,64);
-for(const page of ['planos','blog']){const content=await readFile('dist/'+page+'/index.html','utf8');assert.match(content,/noindex,follow/);assert.match(content,/\/brand\/roteiva-wordmark-white\.svg/);}
+for(const page of ['planos','blog']){const content=await readFile('dist/'+page+'/index.html','utf8');assert.match(content,/noindex,follow/);assert.match(content,/\/brand\/versioned\/roteiva-wordmark-white-[a-f0-9]{12}\.svg/);}
+
+assert.match(html,/rel="icon"[^>]+href="\/favicon.svg"/);
+for(const dir of ['cinematic','brand']){
+ for(const entry of await readdir('dist/'+dir+'/versioned',{withFileTypes:true})){
+  if(!entry.isFile())continue;
+  const match=entry.name.match(/-([a-f0-9]{12})\.[^.]+$/);assert.ok(match,'Unversioned asset '+entry.name);
+  const bytes=await readFile('dist/'+dir+'/versioned/'+entry.name);
+  const hash=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  assert.ok(hash.startsWith(match[1]),'Asset content hash mismatch '+entry.name);
+  if(entry.name.startsWith('mobile-'))assert.ok(bytes.length<=100*1024,'Mobile poster budget');
+  if(entry.name.startsWith('desktop-'))assert.ok(bytes.length<=200*1024,'Desktop poster budget');
+ }
+}
+for(const n of ['basis_transcoder.js','basis_transcoder.wasm'])assert.ok((await readFile('dist/cinematic/versioned/three-0.182.0/'+n)).length>0);

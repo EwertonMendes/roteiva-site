@@ -148,7 +148,10 @@ jobs:
                 check_file "$1" "$path" "dist/$path"
               done
             done
-            check_file "$1" cinematic/decoders/basis_transcoder.wasm dist/cinematic/decoders/basis_transcoder.wasm
+            check_file "$1" favicon.svg dist/favicon.svg
+            while IFS= read -r -d '' file; do
+              check_file "$1" "${file#dist/}" "$file"
+            done < <(find dist/cinematic/versioned dist/brand/versioned -type f -print0)
           }
           check_site "https://$FIREBASE_HOSTING_SITE_ID.web.app"
           if [[ "$PRODUCTION_DOMAIN_READY" == 'true' ]]; then

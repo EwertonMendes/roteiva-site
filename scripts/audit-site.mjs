@@ -25,7 +25,7 @@ const summary=async(name)=>{
  const report=JSON.parse(await readFile(path.join(output,name+'.report.json'),'utf8'));
  const scores=Object.fromEntries(Object.entries(report.categories).map(([k,v])=>[k,Math.round(v.score*100)]));
  const metrics=Object.fromEntries(['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift'].map(k=>[k,report.audits[k].numericValue]));
- const failures=Object.values(report.audits).filter(a=>typeof a.score==='number'&&a.score<1&&a.scoreDisplayMode!=='informative').map(a=>({id:a.id,score:a.score,display:a.displayValue}));
+ const failures=Object.values(report.audits).filter(a=>typeof a.score==='number'&&a.score<1&&a.scoreDisplayMode!=='informative').map(a=>({id:a.id,score:a.score,display:a.displayValue,details:a.id==='errors-in-console'?a.details:undefined}));
  console.log(name,JSON.stringify({scores,metrics,failures}));return {scores,metrics};
 };
 try{
@@ -48,6 +48,8 @@ try{
      const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile});
      const errors=[],requests=[];
      page.on('pageerror',e=>errors.push(e.message));
+     page.on('console',m=>{if(m.type()==='error')console.error('Browser console',m.text());});
+     page.on('response',r=>{if(r.status()>=400)console.error('HTTP '+r.status(),r.url());});
      page.on('request',r=>requests.push(r.url()));
      await page.goto(url,{waitUntil:'networkidle'});
      const label=mobile?'mobile':'desktop';

@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { prepareNotebook,prepareTablet,screenUV } from './tevy-devices';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { poseDevices,ramp } from './film-layout';
+import { models,screens,decoders } from './assets';
 
 type World={render:(p:number)=>void;dispose:()=>void};
 type Screen={material:THREE.MeshBasicMaterial;mix:{value:number};other:{value:THREE.Texture}};
@@ -20,7 +21,7 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement,show:(ready:boolea
   const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();
   let environment:THREE.WebGLRenderTarget|undefined,alive=true,visible=true,contextLost=false,p=0,ready=false,tabletReady=false,reviewReady=false;
   let tabletLoading=false,reviewPromise:Promise<void>|undefined,frame=0,dprCap=low?1:1.5,lastDraw=-1;
-  const ktx=new KTX2Loader().setTranscoderPath('/cinematic/decoders/').setWorkerLimit(1).detectSupport(renderer);
+  const ktx=new KTX2Loader().setTranscoderPath(decoders).setWorkerLimit(1).detectSupport(renderer);
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
   const imageLoader=new THREE.TextureLoader(),lod=low?'1':'0';
   const cancelled=()=>signal.aborted||!alive||contextLost;
@@ -35,9 +36,9 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement,show:(ready:boolea
   };
   const release=()=>{geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());geometries.clear();materials.clear();textures.clear();};
   const cleanup=()=>{if(!alive)return;alive=false;show(false);if(frame)cancelAnimationFrame(frame);release();environment?.dispose();ktx.dispose();renderer.dispose();};
-  const loadModel=async(name:string)=>{const model=await loader.loadAsync('/cinematic/models/tevy/'+name+'-v1-lod'+lod+'.glb');track(model.scene);if(cancelled()){release();throw new Error('Film disposed');}return model.scene;};
-  const loadImage=async(name:string)=>{
-    const tex=await imageLoader.loadAsync('/cinematic/screens/'+name+'.webp');textures.add(tex);
+  const loadModel=async(name:keyof typeof models)=>{const model=await loader.loadAsync(models[name][lod]);track(model.scene);if(cancelled()){release();throw new Error('Film disposed');}return model.scene;};
+  const loadImage=async(name:keyof typeof screens)=>{
+    const tex=await imageLoader.loadAsync(screens[name]);textures.add(tex);
     if(cancelled()){release();throw new Error('Film disposed');}
     tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=Math.min(low?2:4,renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;return tex;
   };
@@ -114,7 +115,7 @@ export async function mountFilmWorld(canvas:HTMLCanvasElement,show:(ready:boolea
       tabletReady=true;lastDraw=-1;schedule();
     }catch{/* Poster remains available. */}
   };
-  const render=(v:number)=>{p=v;if(v>.10)void getReview();if(v>.32)void getTablet();schedule();};
+  const render=(v:number)=>{p=v;if(v>.10)void getReview();if(v>.32)void getTablet();draw(v);};
   const resize=()=>{if(cancelled())return;updateQuality();schedule();};
   const observer=new ResizeObserver(resize);observer.observe(canvas);
   const io=new IntersectionObserver(([entry])=>{visible=Boolean(entry?.isIntersecting);if(visible)schedule();});io.observe(canvas);
