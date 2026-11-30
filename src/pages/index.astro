@@ -2,6 +2,7 @@
 import SiteHeader from '../components/SiteHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/cinematic.css';
+import { posters } from '../motion/assets';
 const chapters = [
   { label: 'O início', title: 'Da primeira ideia à entrega final.', text: 'A plataforma de gestão audiovisual que conecta seus projetos, clientes e entregas.', },
   { label: 'Organização', title: 'Menos caos. Mais criação.', text: 'Projetos, clientes e materiais organizados em um só lugar. Mais clareza sobre o que precisa acontecer agora.', },
@@ -11,17 +12,27 @@ const chapters = [
 ];
 ---
 <BaseLayout title="Roteiva | Gestão audiovisual" description="Organize projetos audiovisuais, colabore com clientes e simplifique revisões e aprovações de vídeos.">
+  <script slot="head" is:inline>
+    // Select the scroll geometry before the body can paint. Without JS, all chapters remain readable.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !matchMedia('(max-height: 540px) and (orientation: landscape)').matches) {
+      document.documentElement.classList.add('film-motion');
+    }
+  </script>
   <SiteHeader />
   <main id="conteudo">
     <div id="experiencia" class="film" data-film>
       <div class="film-stage">
         <div class="film-light" aria-hidden="true"></div>
         <div class="film-device" aria-hidden="true">
-          <div class="film-poster"><div class="poster-lid"><div class="poster-screen"><img src="/cinematic/screens/projects-v1.webp" width="1600" height="1000" alt="" fetchpriority="high" /><img class="poster-review" src="/cinematic/screens/review-v1.webp" width="1600" height="1000" alt="" /></div></div><div class="poster-base"></div></div>
+          <picture class="film-preview" data-film-preview>
+            <source media="(max-width: 768px)" srcset={posters.mobile[0]} width="358" height="471" />
+            <img src={posters.desktop[0]} width="1300" height="526" alt="" fetchpriority="high" decoding="async" />
+          </picture>
           <canvas class="film-canvas" aria-hidden="true"></canvas>
         </div>
         <div class="film-copy">
-          {chapters.map((chapter,index)=><article class="film-beat" data-beat={index}>
+          {chapters.map((chapter,index)=><article class="film-beat" data-beat={index} data-active={index===0 ? true : undefined}>
             <p class="film-kicker">{chapter.label}</p>
             {index===0?<h1>{chapter.title}</h1>:<h2>{chapter.title}</h2>}
             <p class="film-description">{chapter.text}</p>

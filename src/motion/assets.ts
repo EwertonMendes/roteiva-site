@@ -1,0 +1,6 @@
+// Asset URLs use the first 12 hex characters of the immutable Git blob hash.
+export const models={"laptop":{"0":"/cinematic/versioned/laptop-v1-lod0-a8e605a8bba8.glb","1":"/cinematic/versioned/laptop-v1-lod1-5014a80c8cb0.glb"},"tablet":{"0":"/cinematic/versioned/tablet-v1-lod0-3ab2f2d89e02.glb","1":"/cinematic/versioned/tablet-v1-lod1-20c07b143700.glb"}} as const;
+export const screens={"projects-v1":"/cinematic/versioned/projects-v1-254e5d40b6f1.webp","review-v1":"/cinematic/versioned/review-v1-a21e41c95162.webp","overview-portrait-v1":"/cinematic/versioned/overview-portrait-v1-c08121affdf0.webp"} as const;
+export const posters={"desktop":["/cinematic/versioned/desktop-0-v1-6f8c6f8422a6.webp","/cinematic/versioned/desktop-1-v1-93c8d447e3fb.webp","/cinematic/versioned/desktop-2-v1-5bd29e926371.webp","/cinematic/versioned/desktop-3-v1-a20d71b99c5e.webp","/cinematic/versioned/desktop-4-v1-34265af06863.webp"],"mobile":["/cinematic/versioned/mobile-0-v1-4822c73864b3.webp","/cinematic/versioned/mobile-1-v1-6167c1eb65e3.webp","/cinematic/versioned/mobile-2-v1-c989e9ca3ec1.webp","/cinematic/versioned/mobile-3-v1-fe2fe23f42c2.webp","/cinematic/versioned/mobile-4-v1-45493e824116.webp"]} as const;
+export const brand="/brand/versioned/roteiva-wordmark-white-9d2a9cf273d0.svg";
+export const decoders='/cinematic/versioned/three-0.182.0/';

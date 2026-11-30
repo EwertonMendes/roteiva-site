@@ -18,7 +18,7 @@ jobs:
   validate:
     name: Validar e compilar
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -33,6 +33,21 @@ jobs:
       - run: node scripts/verify-device-layout.mjs
       - run: pnpm build
       - run: pnpm verify
+      - name: Auditoria de performance e experiência real
+        env:
+          SITE_AUDIT_TOOLS: ${{ runner.temp }}/roteiva-audit
+          SITE_AUDIT_BASELINE: ${{ github.event_name == 'pull_request' }}
+        run: |
+          npm install --prefix "$SITE_AUDIT_TOOLS" --no-save --no-package-lock lighthouse@12.6.0 playwright@1.56.1
+          node scripts/audit-site.mjs
+      - name: Relatórios de performance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-${{ github.sha }}
+          path: performance-reports/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Empacotar build validado
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && vars.PRODUCTION_DEPLOY_ENABLED == 'true'
         uses: actions/upload-artifact@v4
@@ -133,7 +148,10 @@ jobs:
                 check_file "$1" "$path" "dist/$path"
               done
             done
-            check_file "$1" cinematic/decoders/basis_transcoder.wasm dist/cinematic/decoders/basis_transcoder.wasm
+            check_file "$1" favicon.svg dist/favicon.svg
+            while IFS= read -r -d '' file; do
+              check_file "$1" "${file#dist/}" "$file"
+            done < <(find dist/cinematic/versioned dist/brand/versioned -type f -print0)
           }
           check_site "https://$FIREBASE_HOSTING_SITE_ID.web.app"
           if [[ "$PRODUCTION_DOMAIN_READY" == 'true' ]]; then

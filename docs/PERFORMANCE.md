@@ -1,0 +1,18 @@
+# Performance do Roteiva Site
+
+Baseline Lighthouse 12.6 em PROD (run 46343856668): mobile 46/100 performance, TBT 11.715,5 ms, CLS 0,779; desktop 69/100, TBT 4.816,5 ms, CLS 0. Acessibilidade e SEO 100, boas práticas 93. As pontuações variam por execução; não confundir com CrUX.
+Primeira versão candidata no preview da CI: performance 100 em ambos os perfis, TBT 0 e CLS 0; acessibilidade/SEO 100, boas práticas 96 (erro de console a diagnosticar). O gate bloqueou publicação. Dados dos relatórios JSON e HTML no artefato da execução.
+
+## Estratégia
+- Geometria sticky definida antes de pintar; fallback sem JS e movimento reduzido.
+- Posters reais Tevy (cinco capítulos, desktop/mobile, transparência WebP, mesma cena aprovada), renderizados no Chrome a partir do commit e4e18e3. Hero desktop 9.520 B, mobile 3.422 B; outras imagens somente por capítulo.
+- WebGL sob demanda quando a pessoa começa a rolar, sem detecção de Lighthouse. Notebook, revisão e tablet separados; compilação assíncrona, DPR/LOD adaptativos, timeline nativa.
+- Assets servidos por caminhos contendo hash Git do conteúdo; scripts de build verificam o hash. Decodificadores em diretório imutável da versão exata de Three. Fontes do sistema no site; fontes do gerador de telas não entram no caminho crítico.
+- Cache curto revalidável nos originais; immutable nas variantes versionadas. HTML revalidável, CSS pequeno inline.
+- Gates Lighthouse e teste de navegação com Playwright em preview local, sem ambiente DEV permanente. Resultados ficam no artefato da CI.
+
+## Metas
+100 em cada categoria; mínimo Performance desktop 98, mobile 95; acessibilidade, boas práticas e SEO da homepage 100; CLS <=0,02 e TBT <=100 ms. CSS <=15 KiB e JS inicial <=10 KiB gzip. Modelos Tevy originais mantidos e validados por SHA-256. Redução adicional dos GLB e iluminação pré-calculada dependem de profiling e comparação visual; não comprometemos a composição para cumprir um número de bytes.
+
+## Atualização de assets
+Os arquivos em public/cinematic/versioned e public/brand/versioned são cópias com os 12 primeiros caracteres do SHA-1 Git blob no nome. Ao trocar um recurso, gerar nova URL e atualizar src/motion/assets.ts, jamais sobrescrever uma versão immutable. Recriar posters via scripts/generate-cinematic-posters.mjs usando Playwright + Sharp no ambiente de geração, com o commit de referência da cena; não renderizar em todo build. O script foi usado com a cena original; para novas cenas iniciadas sob demanda, primeiro realizar scroll de aproximação ou adaptar o script para aguardar a cena e retornar a p=0.

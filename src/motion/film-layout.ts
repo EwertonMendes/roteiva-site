@@ -13,12 +13,12 @@ export function projectedBounds(box:THREE.Box3,camera:THREE.PerspectiveCamera){
   }
   return {minX,maxX,minY,maxY};
 }
-export function poseDevices(v:number,group:THREE.Object3D,lid:THREE.Object3D,tablet:THREE.Object3D,camera:THREE.PerspectiveCamera){
+export function poseDevices(v:number,group:THREE.Object3D,lid:THREE.Object3D,tablet:THREE.Object3D,camera:THREE.PerspectiveCamera,tabletReady=true){
   const open=ramp(v,0,.17),approach=ramp(v,.19,.43),exit=ramp(v,.64,.92),reveal=ramp(v,.74,.96);
   lid.rotation.x=lerp(-.35,-110*Math.PI/180,open);
   group.rotation.set(.06-.11*approach,lerp(-.66,.08,open)+.20*Math.sin(v*Math.PI*2),.025*Math.sin(v*Math.PI));
   group.position.set(-.80*exit,-.45,0);
-  tablet.visible=reveal>0;
+  tablet.visible=reveal>0&&tabletReady;
   tablet.scale.setScalar(.86);
   tablet.rotation.set(0,lerp(-.48,-.19,reveal),lerp(0,-.105,reveal));
   const orientation=tablet.getObjectByName('Tablet_Orientation');
@@ -37,7 +37,8 @@ export function poseDevices(v:number,group:THREE.Object3D,lid:THREE.Object3D,tab
     tablet.position.set(bounds.max.x+.23-centerX+(1-reveal)*2.2,
       bounds.min.y-tabletBounds.min.y+lerp(.12,.34,reveal),
       bounds.max.z-tabletBounds.min.z+DEVICE_GAP);
-    tablet.updateWorldMatrix(true,true);tabletBounds.setFromObject(tablet);
+    tabletBounds.translate(tablet.position);
+    tablet.updateWorldMatrix(true,true);
     combined.copy(bounds).union(tabletBounds);
     target.x=lerp(target.x,(combined.min.x+combined.max.x)/2,reveal);
     target.y=lerp(target.y,(combined.min.y+combined.max.y)/2,reveal*.9);

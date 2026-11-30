@@ -1,10 +1,11 @@
 ---
+import { brand } from '../motion/assets';
 const current=Astro.url.pathname;
 const links=[{href:'/#experiencia',label:'A experiência'},{href:'/planos/',label:'Planos'},{href:'/blog/',label:'Blog'}];
 ---
 <header class="film-nav">
   <div class="film-nav-inner">
-    <a href="/" class="film-brand" aria-label="Roteiva — início"><img src="/brand/roteiva-wordmark-white.svg" width="132" height="29" alt="Roteiva" /></a>
+    <a href="/" class="film-brand" aria-label="Roteiva — início"><img src={brand} width="132" height="29" alt="Roteiva" /></a>
     <nav class="film-nav-links" aria-label="Navegação principal">
       {links.map(link=><a href={link.href} aria-current={link.href===current?'page':undefined}>{link.label}</a>)}
     </nav>
