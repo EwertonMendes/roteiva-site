@@ -30,3 +30,6 @@ body{font-family:Ubuntu,system-ui,sans-serif;background:#080808;color:#f1f1f1}
 .film-motion .film-beat:focus-within{opacity:1}
 @media(max-width:600px){.poster-tablet{right:0;width:28%}}
 @media(prefers-reduced-motion:reduce){.poster-tablet{display:none}}
+
+.film-motion .film-beat:not([data-active]){opacity:0!important;pointer-events:none}
+.film-motion .film-beat[data-active]{visibility:visible}
