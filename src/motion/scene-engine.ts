@@ -26,10 +26,13 @@ export async function createSceneEngine(canvas:HTMLCanvasElement|OffscreenCanvas
  const lost=(event:Event)=>{event.preventDefault();onLost();dispose();};
  function dispose(){if(disposed)return;disposed=true;canvas.removeEventListener('webglcontextlost',lost);signal.removeEventListener('abort',dispose);release();environment?.dispose();ktx.dispose();renderer.dispose();}
  canvas.addEventListener('webglcontextlost',lost);signal.addEventListener('abort',dispose,{once:true});
- const loadModel=async(name:keyof typeof models)=>{
-   // Keep the approved high definition geometry on every supported device.
+ const downloadModel=async(name:keyof typeof models)=>{
    const response=await fetch(models[name]['0'],{signal});if(!response.ok)throw Error('Model '+name);
-   const bytes=await response.arrayBuffer();check();await yieldTask();
+   return response.arrayBuffer();
+ };
+ const loadModel=async(name:keyof typeof models,download:Promise<ArrayBuffer>)=>{
+   // Keep the approved high definition geometry on every supported device.
+   const bytes=await download;check();await yieldTask();
    const model=await loader.parseAsync(bytes,models[name]['0'].split('/').slice(0,-1).join('/')+'/');
    track(model.scene);if(disposed){release();throw Error('Scene disposed');}check();return model.scene;
  };
@@ -57,7 +60,7 @@ export async function createSceneEngine(canvas:HTMLCanvasElement|OffscreenCanvas
    material.customProgramCacheKey=()=>portrait?'roteiva-portrait-blend':'roteiva-review-blend';materials.add(material);return {material,mix};
  }
  let notebook:ReturnType<typeof prepareNotebook>,tablet:ReturnType<typeof prepareTablet>,notebookScreen:Screen,tabletScreen:Screen;
- let current=0,lastDraw=-1,cap=2,lastChange=0,slow=0,fast=0,drawCount=0;
+ let current=0,lastDraw=-1,cap=2,lastChange=0,slow=0,fast=0,drawCount=0,pendingCap:number|undefined;
  let dimensions=size;
  const resize=(s:SceneSize)=>{
    dimensions=s;const width=Math.max(1,Math.round(s.width)),height=Math.max(1,Math.round(s.height));
@@ -65,7 +68,10 @@ export async function createSceneEngine(canvas:HTMLCanvasElement|OffscreenCanvas
    renderer.setPixelRatio(Math.max(.75,dpr));renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();lastDraw=-1;
  };
  const render=(p:number)=>{
-   check();current=p;if(lastDraw===p)return;
+   check();current=p;
+   // Resize before drawing, never clear the already presented frame afterwards.
+   if(pendingCap!==undefined){cap=pendingCap;pendingCap=undefined;resize(dimensions);}
+   if(lastDraw===p)return;
    const before=performance.now();
    poseDevices(p,notebook.group,notebook.lid,tablet.group,camera,true);
    notebookScreen.mix.value=ramp(p,.40,.52);tabletScreen.mix.value=ramp(p,.83,.96);
@@ -74,8 +80,8 @@ export async function createSceneEngine(canvas:HTMLCanvasElement|OffscreenCanvas
    // Stable adaptation, not per-frame resolution changes. Ignore warm-up samples.
    if(drawCount>12){slow=elapsed>22?slow+1:Math.max(0,slow-1);fast=elapsed<8?fast+1:0;
      const now=performance.now();
-     if(slow>=12&&now-lastChange>2500&&cap>1.25){cap=Math.max(1.25,cap-.25);slow=fast=0;lastChange=now;resize(dimensions);}
-     else if(fast>=180&&now-lastChange>8000&&cap<2){cap=Math.min(2,cap+.25);slow=fast=0;lastChange=now;resize(dimensions);}
+     if(slow>=12&&now-lastChange>2500&&cap>1.25){pendingCap=Math.max(1.25,cap-.25);slow=fast=0;lastChange=now;}
+     else if(fast>=180&&now-lastChange>8000&&cap<2){pendingCap=Math.min(2,cap+.25);slow=fast=0;lastChange=now;}
    }
  };
  try{
@@ -84,8 +90,10 @@ export async function createSceneEngine(canvas:HTMLCanvasElement|OffscreenCanvas
    const images=Promise.all([loadImage('projects-v1'),loadImage('review-v1'),loadImage('overview-portrait-v1')]);
    // Attach rejection handler while models are being parsed.
    void images.catch(()=>{});
-   const laptop=await loadModel('laptop');check();notebook=prepareNotebook(laptop);geometries.add(screenUV(notebook.display,true));scene.add(notebook.group);onStage('notebook');await yieldTask();
-   const tabletModel=await loadModel('tablet');check();tablet=prepareTablet(tabletModel);geometries.add(screenUV(tablet.display,false));scene.add(tablet.group);onStage('tablet');
+   const laptopBytes=downloadModel('laptop'),tabletBytes=downloadModel('tablet');
+   void tabletBytes.catch(()=>{});
+   const laptop=await loadModel('laptop',laptopBytes);check();notebook=prepareNotebook(laptop);geometries.add(screenUV(notebook.display,true));scene.add(notebook.group);onStage('notebook');await yieldTask();
+   const tabletModel=await loadModel('tablet',tabletBytes);check();tablet=prepareTablet(tabletModel);geometries.add(screenUV(tablet.display,false));scene.add(tablet.group);onStage('tablet');
    const [dashboard,review,portrait]=await images;check();
    notebookScreen=blendScreen(dashboard,review,false);notebook.display.material=notebookScreen.material;
    tabletScreen=blendScreen(review,portrait,true);tablet.display.material=tabletScreen.material;

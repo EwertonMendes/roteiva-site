@@ -18,11 +18,11 @@ export function startScene(canvas:HTMLCanvasElement,size:SceneSize,callbacks:Cal
      worker=new Worker(new URL('./scene-worker.ts',import.meta.url),{type:'module'});
      const offscreen=canvas.transferControlToOffscreen();
      canvas.dataset.engine='worker';
-     let initialized=false;
+     let initialized=false,fellBack=false;
      const fallback=()=>{
-       if(disposed)return;
+       if(disposed||fellBack)return;
        if(initialized){callbacks.error();return;}
-       worker?.terminate();worker=undefined;busy=false;queued=undefined;
+       fellBack=true;worker?.terminate();worker=undefined;busy=false;queued=undefined;
        const replacement=canvas.cloneNode(false) as HTMLCanvasElement;replacement.dataset.engine='main';canvas.replaceWith(replacement);main(replacement);
      };
      worker.onmessage=event=>{
