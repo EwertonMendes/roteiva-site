@@ -31,6 +31,7 @@ jobs:
             if curl --fail --silent http://127.0.0.1:4173/__render-film.html >/dev/null; then break; fi
             sleep 1
           done
+          rm -f public/cinematic/versioned/film-*.webp
           node "$RUNNER_TEMP/sequence-tools/generate-film-sequence.mjs" "$PWD/public/cinematic/versioned" "$PWD/src/motion/sequence-manifest.json" "$PWD/sequence-preview"
       - uses: actions/upload-artifact@v4
         with:
@@ -40,6 +41,6 @@ jobs:
         run: |
           git config user.name github-actions
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/cinematic/versioned/film-*.webp src/motion/sequence-manifest.json
+          git add -A public/cinematic/versioned src/motion/sequence-manifest.json
           git commit -m 'assets: sequência cinematográfica Tevy pré-renderizada'
           git push origin HEAD:refs/heads/feat/cinematic-image-sequence

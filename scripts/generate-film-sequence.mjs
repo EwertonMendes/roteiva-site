@@ -14,11 +14,11 @@ async function store(name,buffer){
 }
 async function atlas(frames,width,height,cols,quality,name){
  const rows=Math.ceil(frames.length/cols);
- const buffer=await sharp({create:{width:cols*width,height:rows*height,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(frames.map((input,i)=>({input,left:(i%cols)*width,top:Math.floor(i/cols)*height}))).webp({quality,alphaQuality:95,effort:4}).toBuffer();
+ const buffer=await sharp({create:{width:cols*width,height:rows*height,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite(frames.map((input,i)=>({input,left:(i%cols)*width,top:Math.floor(i/cols)*height}))).webp({quality,alphaQuality:100,effort:4}).toBuffer();
  return {...await store(name,buffer),cols,rows,count:frames.length};
 }
 try{
- for(const [name,width,height,lowWidth,lowHeight] of [['desktop',1440,600,576,240],['mobile',540,710,270,355]]){
+ for(const [name,width,height,lowWidth,lowHeight] of [['desktop',1440,600,720,300],['mobile',540,710,324,426]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
   page.on('pageerror',e=>console.error('Render page',e.message));
   await page.goto('http://127.0.0.1:4173/__render-film.html');
@@ -38,7 +38,7 @@ try{
     const stat=await sharp(png).stats();assert.ok(stat.channels[3].max>200&&stat.channels[3].min<20,'Invalid alpha '+name+' '+i);
     await sharp(png).flatten({background:'#161616'}).png().toFile(preview+'/'+name+'-'+i+'.png');
    }
-   if(i===0)profile.poster=await store('film-'+name+'-poster',await sharp(png).webp({quality:90,alphaQuality:95,effort:5}).toBuffer());
+   if(i===0)profile.poster=await store('film-'+name+'-poster',await sharp(png).webp({quality:90,alphaQuality:100,effort:5}).toBuffer());
    high.push(png);
    if(i%2===0)low.push(await sharp(png).resize(lowWidth,lowHeight).png().toBuffer());
    if(high.length===6||i===count-1){
@@ -46,14 +46,14 @@ try{
     profile.high.push({...item,start:i-high.length+1,step:1});totalHigh+=item.bytes;high=[];
    }
    if(low.length===12||i===count-1){
-    const item=await atlas(low,lowWidth,lowHeight,4,77,'film-'+name+'-low-'+String(profile.low.length).padStart(2,'0'));
+    const item=await atlas(low,lowWidth,lowHeight,4,81,'film-'+name+'-low-'+String(profile.low.length).padStart(2,'0'));
     profile.low.push({...item,start:i-(low.length-1)*2,step:2});totalLow+=item.bytes;low=[];
    }
    if(i%30===0)console.log(name,'frame',i);
   }
   assert.ok(profile.poster.bytes<100*1024,'Poster budget');
-  assert.ok(profile.low[0].bytes<100*1024,'Opening atlas budget');
-  assert.ok(totalLow<650*1024,'Low sequence budget');
+  assert.ok(profile.low[0].bytes<150*1024,'Opening atlas budget');
+  assert.ok(totalLow<1000*1024,'Low sequence budget');
   assert.ok(totalHigh<8*1024*1024,'High sequence budget');
   console.log(name,JSON.stringify({poster:profile.poster.bytes,opening:profile.low[0].bytes,totalLow,totalHigh,frames:count}));
   manifest.profiles[name]=profile;await page.close();
