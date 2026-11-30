@@ -1,24 +1,49 @@
-/* All decorative motion is limited to opacity/transform. No overlay or scroll lock. */
-.cinematic-intro{display:none;position:absolute;inset:0;place-items:center;pointer-events:none;opacity:1;z-index:1}
-.film-motion .film:is([data-phase=boot],[data-phase=loading],[data-phase=warmup],[data-phase=reveal]) .cinematic-intro{display:grid}
-.film-motion .film:is([data-phase=boot],[data-phase=loading],[data-phase=warmup],[data-phase=reveal]) .film-preview{opacity:0}
-.intro-viewfinder{position:relative;width:min(78%,570px);height:min(76%,300px);min-height:155px;display:grid;place-items:center;isolation:isolate;transform:translateY(calc(var(--film-progress,0)*-12px));transition:transform .25s ease-out}
-.intro-viewfinder::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 55%,#ffffff09,transparent 70%)}
-.intro-corner{position:absolute;width:22px;height:22px;border-color:#777;border-style:solid;border-width:0}
-.intro-corner--tl{top:0;left:0;border-top-width:1px;border-left-width:1px}.intro-corner--tr{top:0;right:0;border-top-width:1px;border-right-width:1px}.intro-corner--bl{bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}.intro-corner--br{bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
-.intro-center{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:20px;animation:intro-enter .65s cubic-bezier(.22,1,.36,1) both}
-.intro-center img{display:block;width:clamp(112px,15vw,152px);height:auto}
-.intro-eyebrow,.intro-label{font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:#aaa;line-height:1.5}
-.intro-label{font-size:10px;letter-spacing:.09em;color:#c4c4c4}
-.intro-rule{height:1px;width:28px;background:#777}
-.intro-progress{position:absolute;bottom:0;left:24px;right:24px;height:1px;background:#ffffff16;overflow:hidden}
-.intro-progress i{display:block;height:1px;width:100%;background:#e4e4e4;transform-origin:left;transform:scaleX(var(--scene-progress,.04));transition:transform .55s cubic-bezier(.22,1,.36,1)}
-.intro-sweep{position:absolute;inset:1px;overflow:hidden;z-index:-1}
-.intro-sweep::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,#ffffff08,transparent);animation:intro-sweep 2.6s ease-in-out infinite;will-change:transform}
-.film[data-phase=reveal] .cinematic-intro{opacity:0;transform:scale(1.035);transition:opacity .6s ease,transform .7s cubic-bezier(.22,1,.36,1)}
-.film[data-phase=reveal] .intro-sweep::after{animation:none}
-.film[data-phase=interactive] .cinematic-intro,.film[data-phase=fallback] .cinematic-intro{display:none}
-@keyframes intro-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes intro-sweep{from{transform:translateX(-110%)}to{transform:translateX(360%)}}
-@media(max-width:600px){.intro-viewfinder{width:85%;height:min(75%,240px)}.intro-center{gap:12px}.intro-corner{width:17px;height:17px}}
-@media(prefers-reduced-motion:reduce){.cinematic-intro{display:none!important}.intro-center,.intro-sweep::after{animation:none}}
+/* Fullscreen lens, independent from the WebGL device stage. */
+html{scrollbar-gutter:stable}
+html.lens-active,html.lens-active body{overflow:hidden;overscroll-behavior:none}
+html.lens-active body{touch-action:none}
+.cinematic-intro{display:none;position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:hidden;color:#f0f0f0;background:transparent;touch-action:none}
+html.lens-active .cinematic-intro{display:grid;place-items:center}
+html.lens-active .film-nav,html.lens-active main,html.lens-active .skip-link{pointer-events:none}
+.lens-mask,.lens-atmosphere{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lens-mask{z-index:-2;display:block}
+.lens-atmosphere{z-index:-1;background:radial-gradient(ellipse at 50% 45%,#222328 0%,#101113 36%,transparent 73%);opacity:.75}
+.lens-brand{position:absolute;top:clamp(24px,5svh,52px);left:50%;transform:translateX(-50%);opacity:.9}
+.lens-brand img{width:clamp(96px,12vw,132px);height:auto;display:block}
+.lens-stage{width:min(67vw,53svh,480px);aspect-ratio:1;position:relative;margin-top:-5svh;animation:lens-enter .7s cubic-bezier(.22,1,.36,1) both}
+.lens-stage::before{content:"";position:absolute;inset:5%;border-radius:50%;box-shadow:0 18px 55px #000a}
+.lens-optics{position:relative;width:100%;height:100%;display:block;overflow:visible;transform-origin:center;animation:lens-breathe 3.8s ease-in-out infinite;will-change:transform}
+.lens-focus-ring,.lens-aperture,.lens-core,.lens-reticle{transform-origin:240px 240px}
+.lens-focus-ring{animation:focus-ring 3.8s ease-in-out infinite}
+.lens-aperture{animation:aperture-hunt 3.8s ease-in-out infinite}
+.lens-reticle{animation:reticle-hunt 3.8s ease-in-out infinite}
+.lens-info{position:absolute;top:calc(50% + min(33.5vw,26.5svh,240px) - 1svh);left:50%;transform:translateX(-50%);width:min(76vw,310px);text-align:center;display:grid;justify-items:center;gap:16px}
+.lens-status{display:flex;align-items:center;justify-content:center;gap:9px;color:#bfc0c4;font-size:10px;letter-spacing:.14em;text-transform:uppercase;min-height:16px}
+.lens-status-dot{width:5px;height:5px;border-radius:50%;background:#c6c7ca;animation:status-pulse 1.7s ease-in-out infinite}
+.lens-progress{width:100%;height:1px;background:#353539;overflow:hidden}
+.lens-progress i{display:block;width:100%;height:100%;background:#e5e5e7;transform-origin:left;transform:scaleX(var(--scene-progress,.04));transition:transform .35s ease}
+.lens-skip{background:transparent;border:0;color:#a7a7aa;font:inherit;font-size:12px;min-height:44px;padding:8px 14px;cursor:pointer;transition:color .2s}
+.lens-skip:hover,.lens-skip:focus-visible{color:#fff}
+.lens-skip span{padding-left:4px}
+.lens-caption{position:absolute;bottom:clamp(12px,3svh,32px);left:0;right:0;text-align:center;color:#85858a;font-size:9px;letter-spacing:.2em;pointer-events:none}
+.lens-caption span{margin:0 8px;color:#555}
+.cinematic-intro[data-state=focus] .lens-optics,.cinematic-intro[data-state=dive] .lens-optics{animation:none}
+.cinematic-intro:is([data-state=focus],[data-state=dive]) :is(.lens-focus-ring,.lens-aperture,.lens-reticle,.lens-status-dot){animation:none}
+.cinematic-intro[data-state=focus] .lens-reticle{opacity:1}
+.cinematic-intro[data-state=focus] .lens-status-dot{background:#fff}
+.cinematic-intro[data-state=dive] .lens-stage{animation:lens-dive .95s cubic-bezier(.5,.05,.24,1) both;transform-origin:50% 50%}
+.cinematic-intro[data-state=dive] .lens-hole{animation:iris-open .95s cubic-bezier(.5,.05,.24,1) both}
+.cinematic-intro[data-state=dive] :is(.lens-brand,.lens-info,.lens-caption,.lens-atmosphere){animation:lens-out .38s ease both}
+.cinematic-intro[data-state=dive] .lens-skip{pointer-events:none}
+@keyframes lens-enter{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes lens-breathe{0%,100%{transform:scale(1)}23%{transform:scale(1.035)}40%{transform:scale(.98)}67%{transform:scale(1.015)}}
+@keyframes focus-ring{0%,100%{transform:rotate(-4deg)}24%{transform:rotate(12deg)}43%{transform:rotate(-9deg)}70%{transform:rotate(4deg)}}
+@keyframes aperture-hunt{0%,100%{transform:rotate(0) scale(1)}24%{transform:rotate(12deg) scale(.94)}43%{transform:rotate(-8deg) scale(1.05)}70%{transform:rotate(4deg) scale(.98)}}
+@keyframes reticle-hunt{0%,100%{opacity:.65;transform:scale(1)}25%{opacity:.25;transform:scale(1.25)}45%{opacity:.9;transform:scale(.95)}70%{opacity:.5;transform:scale(1.1)}}
+@keyframes status-pulse{50%{opacity:.35}}
+@keyframes lens-out{to{opacity:0}}
+@keyframes lens-dive{0%{transform:translateY(0) scale(1);opacity:1}38%{opacity:1}75%{opacity:0}100%{transform:translateY(2.5svh) scale(8);opacity:0}}
+@keyframes iris-open{0%,12%{r:0}100%{r:75px}}
+@media(max-width:600px){.lens-stage{width:min(82vw,48svh,480px)}.lens-info{top:calc(50% + min(41vw,24svh,240px) - 1svh)}}
+@media(max-height:500px){.lens-caption{display:none}.lens-info{gap:6px}.lens-skip{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.cinematic-intro{display:none!important}}

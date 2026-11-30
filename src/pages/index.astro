@@ -21,9 +21,21 @@ const chapters = [
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
         !matchMedia('(max-height: 540px) and (orientation: landscape)').matches) {
       document.documentElement.classList.add('film-motion');
+      if (!location.hash) {
+        document.documentElement.classList.add('lens-active');
+        // Independent fail-open guard, including if the module never starts.
+        setTimeout(() => {
+          if (document.documentElement.classList.contains('lens-active')) {
+            window.dispatchEvent(new Event('roteiva:lens-timeout'));
+            document.documentElement.classList.remove('lens-active');
+            document.querySelectorAll('[data-lens-inert]').forEach(el => { el.removeAttribute('inert'); el.removeAttribute('data-lens-inert'); });
+          }
+        }, 22000);
+      }
     }
   </script>
   </Fragment>
+  <CinematicIntro />
   <SiteHeader />
   <main id="conteudo">
     <div id="experiencia" class="film" data-film data-phase="boot">
@@ -35,7 +47,6 @@ const chapters = [
             <img src={desktop.poster.url} width={desktop.width} height={desktop.height} alt="" fetchpriority="high" decoding="async" />
           </picture>
           <canvas class="film-canvas" aria-hidden="true"></canvas>
-          <CinematicIntro />
         </div>
         <span class="film-sr-only" role="status" data-scene-status></span>
         <div class="film-copy">

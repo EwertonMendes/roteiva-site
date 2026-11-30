@@ -1,17 +1,52 @@
 ---
 import {brand} from '../../motion/assets';
 ---
-<div class="cinematic-intro" aria-hidden="true" data-cinematic-intro>
-  <div class="intro-viewfinder">
-    <i class="intro-corner intro-corner--tl"></i><i class="intro-corner intro-corner--tr"></i>
-    <i class="intro-corner intro-corner--bl"></i><i class="intro-corner intro-corner--br"></i>
-    <div class="intro-sweep"></div>
-    <div class="intro-center">
-      <span class="intro-eyebrow">DA IDEIA AO FRAME</span>
-      <img src={brand} width="152" height="34" alt="" />
-      <span class="intro-rule"></span>
-      <span class="intro-label" data-intro-label>Preparando a experiência</span>
-    </div>
-    <div class="intro-progress"><i></i></div>
+<div class="cinematic-intro" data-cinematic-intro data-state="loading" hidden>
+  <svg class="lens-mask" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><mask id="lens-opening"><rect width="100" height="100" fill="white"/><circle class="lens-hole" cx="50" cy="50" r="0" fill="black"/></mask></defs>
+    <rect width="100" height="100" fill="#080808" mask="url(#lens-opening)"/>
+  </svg>
+  <div class="lens-atmosphere" aria-hidden="true"></div>
+  <div class="lens-brand"><img src={brand} width="132" height="30" alt="Roteiva" /></div>
+  <div class="lens-stage" aria-hidden="true">
+    <svg class="lens-optics" viewBox="0 0 480 480" fill="none">
+      <defs>
+        <radialGradient id="lens-barrel"><stop offset=".54" stop-color="#050505"/><stop offset=".75" stop-color="#171719"/><stop offset=".86" stop-color="#070708"/><stop offset=".92" stop-color="#38383a"/><stop offset=".965" stop-color="#151517"/><stop offset="1" stop-color="#060606"/></radialGradient>
+        <radialGradient id="lens-glass" cx=".42" cy=".38" r=".7"><stop stop-color="#272c35"/><stop offset=".31" stop-color="#141820"/><stop offset=".63" stop-color="#08090c"/><stop offset=".82" stop-color="#20252b"/><stop offset="1" stop-color="#070809"/></radialGradient>
+        <linearGradient id="lens-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#62646a"/><stop offset=".22" stop-color="#17181a"/><stop offset=".52" stop-color="#35363a"/><stop offset=".79" stop-color="#0c0d0e"/><stop offset="1" stop-color="#55575a"/></linearGradient>
+        <linearGradient id="lens-blade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3e4044"/><stop offset=".38" stop-color="#232529"/><stop offset="1" stop-color="#08090a"/></linearGradient>
+        <radialGradient id="lens-reflection"><stop stop-color="#d9e4fa" stop-opacity=".35"/><stop offset="1" stop-color="#a8c4f2" stop-opacity="0"/></radialGradient>
+        <clipPath id="lens-glass-clip"><circle cx="240" cy="240" r="141"/></clipPath>
+      </defs>
+      <circle cx="240" cy="240" r="229" fill="url(#lens-barrel)" stroke="#292a2d"/>
+      <circle cx="240" cy="240" r="219" stroke="#54565b" stroke-opacity=".5"/>
+      <circle cx="240" cy="240" r="213" stroke="#020202" stroke-width="5"/>
+      <g class="lens-focus-ring">
+        {Array.from({length:100},(_,i)=><path d={i%5===0?'M240 28v12':'M240 29v6'} stroke={i%5===0?'#85878b':'#393b3f'} stroke-width={i%5===0?1.3:1} transform={`rotate(${i*3.6} 240 240)`}/>)}
+        <circle cx="240" cy="240" r="198" stroke="url(#lens-metal)" stroke-width="6"/>
+        <circle cx="240" cy="240" r="190" stroke="#09090a" stroke-width="5"/>
+        <g fill="#a1a1a3" font-family="system-ui,sans-serif" font-size="9" letter-spacing="2" text-anchor="middle"><text x="240" y="66">ROTEIVA OPTICS</text><text x="240" y="420">35 MM · F/1.8</text></g>
+      </g>
+      <circle cx="240" cy="240" r="166" stroke="url(#lens-metal)" stroke-width="9" fill="#08090a"/>
+      <circle cx="240" cy="240" r="154" stroke="#35363a" stroke-width="1"/>
+      <circle cx="240" cy="240" r="142" fill="url(#lens-glass)" stroke="#111318" stroke-width="3"/>
+      <g clip-path="url(#lens-glass-clip)">
+        <g class="lens-aperture">
+          {Array.from({length:8},(_,i)=><path d="M240 99 A141 141 0 0 1 375 199 L284 278 L226 192 Z" fill="url(#lens-blade)" stroke="#101114" stroke-width="1" transform={`rotate(${i*45} 240 240)`}/>)}
+        </g>
+        <circle class="lens-core" cx="240" cy="240" r="61" fill="#05070a" stroke="#343a45" stroke-width="2"/>
+        <circle cx="240" cy="240" r="48" fill="url(#lens-glass)" opacity=".9"/>
+        <ellipse cx="194" cy="167" rx="90" ry="34" transform="rotate(-34 194 167)" fill="url(#lens-reflection)" opacity=".7"/>
+        <ellipse cx="280" cy="297" rx="65" ry="24" transform="rotate(-34 280 297)" fill="url(#lens-reflection)" opacity=".28"/>
+      </g>
+      <circle cx="240" cy="240" r="142" stroke="#6b707b" stroke-opacity=".28" stroke-width="2"/>
+      <g class="lens-reticle" stroke="#e2e5ec" stroke-width="1.5" opacity=".65"><path d="M216 225v-9h9m30 0h9v9m0 30v9h-9m-30 0h-9v-9"/><path d="M236 240h8m-4-4v8" stroke-opacity=".4"/></g>
+    </svg>
   </div>
+  <div class="lens-info">
+    <div class="lens-status" role="status"><span class="lens-status-dot" aria-hidden="true"></span><span data-intro-label>Ajustando o foco</span></div>
+    <div class="lens-progress" aria-hidden="true"><i></i></div>
+    <button type="button" class="lens-skip" data-lens-skip>Entrar sem animação <span aria-hidden="true">↗</span></button>
+  </div>
+  <div class="lens-caption" aria-hidden="true">DA IDEIA AO FRAME <span>•</span> ROTEIVA</div>
 </div>
