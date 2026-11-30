@@ -84,3 +84,9 @@ for(const [name,profile] of Object.entries(sequence.profiles)){
  assert.ok(profile.high.reduce((n,a)=>n+a.bytes,0)<=8*1024*1024,'High sequence budget');
  console.log('Film sequence '+name+': '+bytes+' bytes total; '+profile.low[0].bytes+' opening');
 }
+
+const optics=JSON.parse(await readFile('src/motion/lens-assets.json','utf8'));
+let opticsBytes=0;
+for(const asset of Object.values(optics)){const bytes=await readFile('dist'+asset.url);assert.equal(bytes.length,asset.bytes);opticsBytes+=bytes.length;}
+assert.ok(opticsBytes<=200*1024,'Optical intro asset budget');
+console.log('Optical intro: '+opticsBytes+' bytes');

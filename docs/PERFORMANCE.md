@@ -30,3 +30,6 @@ A abertura fullscreen é SVG inline/CSS com animações de transform/opacity e m
 
 ### Correção de sincronização Lens Dive
 Run 46458769881: Lighthouse mobile 90/TBT 399,5ms na primeira execução, 100/TBT 0 na repetição; desktop 100. O gate falhou em `Lock remains during lens dive` no perfil mobile. O estado `dive` permanecia no DOM após liberar a máscara, e a asserção lia duas condições em chamadas separadas. Correção: encerrar a máscara no animationend real da íris, limpar estado para closed, manter fallback de 2,5s após iniciar dive e watchdog geral de 25s. Teste captura início e fim da animação dentro do navegador e exige scroll lock/inert em ambos, seguida de desbloqueio e cena real disponível. O timeout de preparação de 20s continua inalterado. Gates de performance preservados.
+
+## Through the Lens (ADR-012)
+Orçamento máximo de 200 KiB para as duas placas ópticas WebP, verificadas no build e smoke. Sem novas dependências no navegador; CSS/SVG faz uma única abertura de 1,2 s com raio e escala acoplados. Sem fade das placas nem imagens do site, o conteúdo real aparece pela máscara. CI verifica presença dos assets, ausência de botão e barra, máscara compartilhada, lock em ambas as bordas, Escape e fallback. As métricas de Lighthouse continuam separadas do tempo de espera pela cena real.
