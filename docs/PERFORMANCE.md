@@ -27,3 +27,6 @@ A primeira auditoria da PR #9 confirmou worker nos dois perfis, Lighthouse 100 n
 
 ## Lens Dive (ADR-011)
 A abertura fullscreen é SVG inline/CSS com animações de transform/opacity e máscara circular apenas durante reveal. A CI mantém os limites do Lighthouse e testa máscara, scroll lock, inert, desbloqueio, saída de emergência e redução de movimento. Registrar tempo até `roteiva-site-interactive` além de `roteiva-scene-ready`: o conteúdo pode estar pintado por trás antes de ser utilizável. A cena continua a carregar em paralelo; timeout de 20s e watchdog de 22s evitam prender o visitante. Não garantir 100 ou ausência de impacto no LCP sem nova medição.
+
+### Correção de sincronização Lens Dive
+Run 46458769881: Lighthouse mobile 90/TBT 399,5ms na primeira execução, 100/TBT 0 na repetição; desktop 100. O gate falhou em `Lock remains during lens dive` no perfil mobile. O estado `dive` permanecia no DOM após liberar a máscara, e a asserção lia duas condições em chamadas separadas. Correção: encerrar a máscara no animationend real da íris, limpar estado para closed, manter fallback de 2,5s após iniciar dive e watchdog geral de 25s. Teste captura início e fim da animação dentro do navegador e exige scroll lock/inert em ambos, seguida de desbloqueio e cena real disponível. O timeout de preparação de 20s continua inalterado. Gates de performance preservados.
