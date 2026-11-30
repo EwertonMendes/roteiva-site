@@ -1,0 +1,628 @@
+{
+  "version": 1,
+  "frameCount": 151,
+  "profiles": {
+    "desktop": {
+      "width": 1440,
+      "height": 600,
+      "lowWidth": 720,
+      "lowHeight": 300,
+      "poster": {
+        "url": "/cinematic/versioned/film-desktop-poster-7427366a2504.webp",
+        "bytes": 11866
+      },
+      "low": [
+        {
+          "url": "/cinematic/versioned/film-desktop-low-00-2671ca7c387e.webp",
+          "bytes": 98128,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 0,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-low-01-58a0b39f59e6.webp",
+          "bytes": 127332,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 24,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-low-02-6c0171191b2c.webp",
+          "bytes": 142884,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 48,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-low-03-cdbfe891dd14.webp",
+          "bytes": 129322,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 72,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-low-04-eb778ebb4957.webp",
+          "bytes": 129094,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 96,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-low-05-29142d01a5dd.webp",
+          "bytes": 123462,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 120,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-low-06-92216488950f.webp",
+          "bytes": 37246,
+          "cols": 4,
+          "rows": 1,
+          "count": 4,
+          "start": 144,
+          "step": 2
+        }
+      ],
+      "high": [
+        {
+          "url": "/cinematic/versioned/film-desktop-high-00-e61a25f52de9.webp",
+          "bytes": 78122,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 0,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-01-2f8315f31449.webp",
+          "bytes": 130898,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 6,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-02-d80fee11b555.webp",
+          "bytes": 128488,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 12,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-03-034aaab651d9.webp",
+          "bytes": 125460,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 18,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-04-d0e388f4e4eb.webp",
+          "bytes": 136730,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 24,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-05-3096bdcdff05.webp",
+          "bytes": 141292,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 30,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-06-91e9beba6f0b.webp",
+          "bytes": 150200,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 36,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-07-52a6d29c860d.webp",
+          "bytes": 173746,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 42,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-08-e65b4e5d2926.webp",
+          "bytes": 181664,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 48,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-09-e0b999a94b75.webp",
+          "bytes": 191978,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 54,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-10-326022d5cb95.webp",
+          "bytes": 188860,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 60,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-11-daada0d5752b.webp",
+          "bytes": 192546,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 66,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-12-061aaab50318.webp",
+          "bytes": 174802,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 72,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-13-6429d1d18f2c.webp",
+          "bytes": 154650,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 78,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-14-dd6d1c7b8771.webp",
+          "bytes": 151040,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 84,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-15-8b03f995755c.webp",
+          "bytes": 150754,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 90,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-16-fd56b398cc02.webp",
+          "bytes": 151040,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 96,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-17-1ca01d7a08d8.webp",
+          "bytes": 162912,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 102,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-18-0bc0fbc6e605.webp",
+          "bytes": 146482,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 108,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-19-b5e5f8d814d8.webp",
+          "bytes": 149600,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 114,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-20-c058cde3365a.webp",
+          "bytes": 130740,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 120,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-21-ce5ae649deb9.webp",
+          "bytes": 143358,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 126,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-22-824bcf4804ab.webp",
+          "bytes": 145866,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 132,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-23-2e9378e61f1e.webp",
+          "bytes": 134788,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 138,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-24-5a9d27959454.webp",
+          "bytes": 128502,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 144,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-desktop-high-25-1dbfdedadd89.webp",
+          "bytes": 25768,
+          "cols": 3,
+          "rows": 1,
+          "count": 1,
+          "start": 150,
+          "step": 1
+        }
+      ]
+    },
+    "mobile": {
+      "width": 540,
+      "height": 710,
+      "lowWidth": 324,
+      "lowHeight": 426,
+      "poster": {
+        "url": "/cinematic/versioned/film-mobile-poster-c6c940f37afd.webp",
+        "bytes": 7654
+      },
+      "low": [
+        {
+          "url": "/cinematic/versioned/film-mobile-low-00-9230a8d99e09.webp",
+          "bytes": 70278,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 0,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-low-01-9f88575a9b12.webp",
+          "bytes": 83932,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 24,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-low-02-f12d2eb5b9e4.webp",
+          "bytes": 115738,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 48,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-low-03-7671bd0e2411.webp",
+          "bytes": 121080,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 72,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-low-04-fe16202e866f.webp",
+          "bytes": 92200,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 96,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-low-05-fa57990d8b2e.webp",
+          "bytes": 71942,
+          "cols": 4,
+          "rows": 3,
+          "count": 12,
+          "start": 120,
+          "step": 2
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-low-06-de86591d0772.webp",
+          "bytes": 22418,
+          "cols": 4,
+          "rows": 1,
+          "count": 4,
+          "start": 144,
+          "step": 2
+        }
+      ],
+      "high": [
+        {
+          "url": "/cinematic/versioned/film-mobile-high-00-9dc7768c874b.webp",
+          "bytes": 46980,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 0,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-01-3e84baab9bb5.webp",
+          "bytes": 59406,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 6,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-02-d7d111d6c5be.webp",
+          "bytes": 57482,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 12,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-03-7c93af6c1887.webp",
+          "bytes": 64832,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 18,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-04-2e9c3fb11f21.webp",
+          "bytes": 63552,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 24,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-05-9415416644f8.webp",
+          "bytes": 66498,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 30,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-06-7b29f9c42490.webp",
+          "bytes": 74802,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 36,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-07-c8fd62352a74.webp",
+          "bytes": 80110,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 42,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-08-2c241e863cef.webp",
+          "bytes": 90836,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 48,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-09-acce2b426ff6.webp",
+          "bytes": 101558,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 54,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-10-9b7300ba536e.webp",
+          "bytes": 116832,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 60,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-11-915a5055ac87.webp",
+          "bytes": 126452,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 66,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-12-cee5867b950f.webp",
+          "bytes": 118150,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 72,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-13-cb6ebce013d5.webp",
+          "bytes": 109278,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 78,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-14-5e75d55de61b.webp",
+          "bytes": 103228,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 84,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-15-f7648da37b30.webp",
+          "bytes": 102146,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 90,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-16-b0a1ec0c1070.webp",
+          "bytes": 98592,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 96,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-17-4b2ba86241b2.webp",
+          "bytes": 89106,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 102,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-18-37f4703dfe6b.webp",
+          "bytes": 70170,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 108,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-19-907106423f68.webp",
+          "bytes": 54240,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 114,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-20-f5c129ef58fe.webp",
+          "bytes": 51298,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 120,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-21-d463ab91944c.webp",
+          "bytes": 60144,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 126,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-22-e9e14a22aa32.webp",
+          "bytes": 75440,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 132,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-23-c3e626c9f571.webp",
+          "bytes": 58008,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 138,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-24-d67d51646c8f.webp",
+          "bytes": 69226,
+          "cols": 3,
+          "rows": 2,
+          "count": 6,
+          "start": 144,
+          "step": 1
+        },
+        {
+          "url": "/cinematic/versioned/film-mobile-high-25-67bba06a9ded.webp",
+          "bytes": 12818,
+          "cols": 3,
+          "rows": 1,
+          "count": 1,
+          "start": 150,
+          "step": 1
+        }
+      ]
+    }
+  }
+}

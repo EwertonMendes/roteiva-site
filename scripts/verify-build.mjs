@@ -67,3 +67,20 @@ for(const dir of ['cinematic','brand']){
  }
 }
 for(const n of ['basis_transcoder.js','basis_transcoder.wasm'])assert.ok((await readFile('dist/cinematic/versioned/three-0.182.0/'+n)).length>0);
+
+const sequence=JSON.parse(await readFile('src/motion/sequence-manifest.json','utf8'));
+assert.equal(sequence.frameCount,151);
+for(const [name,profile] of Object.entries(sequence.profiles)){
+ const items=[profile.poster,...profile.low,...profile.high];
+ let bytes=0;
+ for(const item of items){const asset=await readFile('dist'+item.url);assert.equal(asset.length,item.bytes);bytes+=asset.length;}
+ for(const [key,step] of [['low',2],['high',1]]){
+  let expected=0;
+  for(const atlas of profile[key]){assert.equal(atlas.start,expected);assert.equal(atlas.step,step);assert.ok(atlas.cols*atlas.rows>=atlas.count);expected+=atlas.count*step;}
+  assert.equal(expected,sequence.frameCount+(step-1));
+ }
+ assert.ok(profile.low[0].bytes<=150*1024,'Opening atlas budget');
+ assert.ok(profile.low.reduce((n,a)=>n+a.bytes,0)<=1000*1024,'Low sequence budget');
+ assert.ok(profile.high.reduce((n,a)=>n+a.bytes,0)<=8*1024*1024,'High sequence budget');
+ console.log('Film sequence '+name+': '+bytes+' bytes total; '+profile.low[0].bytes+' opening');
+}
