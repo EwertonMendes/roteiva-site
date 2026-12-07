@@ -12,7 +12,7 @@ import features from '../data/features.json';
         {features.map(({ id, label }) => <a id={`tab-${id}`} href={`#${id}`}>{label}</a>)}
       </div>
       {features.map(({ id, heading, description, action, art, note, example, rows }) => (
-        <article class="feature" id={id}>
+        <div class="feature" id={id}>
           <div class="feature-copy">
             <h3>{heading}</h3>
             <p>{description}</p>
@@ -27,7 +27,7 @@ import features from '../data/features.json';
               </dl>
             </div>
           </div>
-        </article>
+        </div>
       ))}
     </div>
   </div>

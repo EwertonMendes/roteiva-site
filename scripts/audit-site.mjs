@@ -93,13 +93,14 @@ async function checkSite(browser, mobile) {
   assert.ok(await dialog.isVisible());
   await page.keyboard.press('Escape');
   assert.ok(!(await dialog.isVisible()));
+  const enlargedCapture = page.locator('.capture-scroll img');
+  await enlargedCapture.waitFor({ state: 'detached' });
   assert.ok(await open.evaluate((link) => link === document.activeElement));
-  assert.equal(await page.locator('.capture-scroll img').count(), 0, 'Captura ampliada deve ser descartada ao fechar');
   for (let repeat = 0; repeat < 5; repeat += 1) {
     await open.click();
     await dialog.getByRole('button', { name: 'Fechar' }).click();
+    await enlargedCapture.waitFor({ state: 'detached' });
   }
-  assert.equal(await page.locator('.capture-scroll img').count(), 0);
   assert.ok(!requests.some((request) => /cinematic|\.(glb|wasm)$/.test(request)));
 
   await page.getByRole('tab', { name: 'Projetos' }).press('End');
@@ -107,7 +108,7 @@ async function checkSite(browser, mobile) {
   await page.getByRole('tab', { name: 'Biblioteca' }).press('ArrowRight');
   assert.equal(await page.getByRole('tab', { name: 'Projetos' }).getAttribute('aria-selected'), 'true');
   await page.goto(url + '#calendario');
-  assert.equal(await page.getByRole('tab', { name: 'Calendário' }).getAttribute('aria-selected'), 'true');
+  await page.getByRole('tab', { name: 'Calendário', selected: true }).waitFor();
 
   const approve = page.getByRole('button', { name: 'Simular aprovação' });
   await page.getByRole('button', { name: 'v01' }).click();

@@ -168,6 +168,7 @@ const initialCapture = captures[initialIndex];
     });
     zoom.addEventListener('click', () => setZoom(zoom.getAttribute('aria-pressed') === 'false'));
     dialog.addEventListener('close', () => {
+      if (dialog.open) return;
       image.removeAttribute('src');
       image.remove();
       expand.focus({ preventScroll: true });
