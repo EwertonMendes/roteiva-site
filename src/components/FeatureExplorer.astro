@@ -12,7 +12,7 @@ import features from '../data/features.json';
       <div class="tabs" aria-label="Ferramentas da Roteiva">
         {features.map(({ id, label }) => <a id={`tab-${id}`} href={`#${id}`}>{label}</a>)}
       </div>
-      {features.map(({ id, heading, description, action, art, note, example, rows }) => (
+      {features.map(({ id, heading, description, action, art, note, sheetTitle, rows }) => (
         <div class="feature" id={id}>
           <div class="feature-copy">
             <h3>{heading}</h3>
@@ -24,7 +24,7 @@ import features from '../data/features.json';
           <div class:list={['feature-art', art]}>
             <div class="sheet">
               <span class="meta">{note}</span>
-              <h4>{example}</h4>
+              <h4>{sheetTitle}</h4>
               <dl class="sheet-rows">
                 {rows.map(({ label, value, marked }) => <div><dt>{label}</dt><dd>{marked ? <mark>{value}</mark> : value}</dd></div>)}
               </dl>

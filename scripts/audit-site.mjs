@@ -201,7 +201,9 @@ async function checkSite(browser, mobile) {
   await next.click();
   await gallery.getByText('Aprovação', { exact: true }).waitFor();
   await page.keyboard.press('ArrowRight');
-  await gallery.getByText('Calendário', { exact: true }).waitFor();
+  await gallery.getByText('Equipe', { exact: true }).waitFor();
+  assert.match(await enlargedCapture.getAttribute('src'), /equipe[^/]*\.webp$/);
+  await enlargedCapture.evaluate((image) => image.decode());
   await page.keyboard.press('+');
   await page.keyboard.press('+');
   await waitScale(true);
@@ -220,9 +222,12 @@ async function checkSite(browser, mobile) {
   assert.ok(!requests.some((request) => /cinematic|\.(glb|wasm)$/.test(request)));
 
   await page.getByRole('tab', { name: 'Projetos' }).press('End');
-  const libraryTab = page.getByRole('tab', { name: 'Biblioteca', selected: true });
-  await libraryTab.waitFor();
-  await libraryTab.focus();
+  const teamTab = page.getByRole('tab', { name: 'Equipe', selected: true });
+  await teamTab.waitFor();
+  const teamPanel = page.getByRole('tabpanel', { name: 'Equipe' });
+  assert.equal(await teamPanel.locator('.sheet .meta').textContent(), 'Equipe');
+  assert.equal(await teamPanel.locator('.sheet h4').textContent(), 'Estúdio Horizonte');
+  await teamTab.focus();
   await page.keyboard.press('ArrowRight');
   await page.getByRole('tab', { name: 'Projetos', selected: true }).waitFor();
   await page.goto(url + '#calendario');
@@ -234,6 +239,12 @@ async function checkSite(browser, mobile) {
   await page.getByRole('button', { name: 'v02' }).click();
   await approve.click();
   assert.equal(await page.locator('#review-status').textContent(), 'Aprovado');
+
+  const cloudFaq = page.getByText('Posso usar meus arquivos do Google Drive e do Dropbox?', { exact: true });
+  await cloudFaq.click();
+  await page.getByText('Sim. Você pode adicionar arquivos do Google Drive e do Dropbox', { exact: false }).waitFor();
+  const labels = await page.locator('.feature .sheet .meta').allTextContents();
+  assert.deepEqual(labels, ['Projeto', 'Sala de aprovação', 'Cliente recorrente', 'Agenda', 'Financeiro do projeto', 'Biblioteca', 'Equipe']);
 
   const faq = page.locator('.questions summary').last();
   await faq.click();
@@ -262,7 +273,7 @@ async function checkFallbacks(browser) {
   await noScript.getByText('Menu', { exact: true }).click();
   await noScript.locator('.bar').getByRole('link', { name: 'Plataforma' }).click();
   assert.ok(await noScript.getByRole('heading', { name: 'Seu estúdio, num só lugar.' }).isVisible());
-  assert.equal(await noScript.locator('.feature:visible').count(), 6);
+  assert.equal(await noScript.locator('.feature:visible').count(), 7);
   await noScript.close();
 
   const reduced = await browser.newPage({ reducedMotion: 'reduce' });

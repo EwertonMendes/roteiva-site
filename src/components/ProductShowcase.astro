@@ -9,6 +9,8 @@ import projectsSmall from '../assets/screens/projetos-small.webp';
 import projectsFull from '../assets/screens/projetos-completo.webp';
 import review from '../assets/screens/aprovacao.webp';
 import reviewSmall from '../assets/screens/aprovacao-small.webp';
+import team from '../assets/screens/equipe.webp';
+import teamSmall from '../assets/screens/equipe-small.webp';
 
 const captures = [
   {
@@ -30,6 +32,11 @@ const captures = [
     id: 'aprovacao', label: 'Aprovação', image: review, small: reviewSmall, full: review,
     description: 'Acompanhe os materiais em revisão e inicie uma nova aprovação.',
     alt: 'Sala de aprovação com indicadores de revisão, filtros e botão Nova aprovação.',
+  },
+  {
+    id: 'equipe', label: 'Equipe', image: team, small: teamSmall, full: team,
+    description: 'Reúna a produção, a captação e a edição no mesmo espaço de trabalho.',
+    alt: 'Área Equipe da Roteiva com integrantes responsáveis pela produção, captação e edição.',
   },
 ] as const;
 const initialIndex = 1;

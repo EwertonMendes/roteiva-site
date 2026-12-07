@@ -8,8 +8,8 @@
       "label": "Abrir a Roteiva"
     },
     "art": "art-green",
-    "note": "Exemplo de projeto",
-    "example": "Filme de campanha",
+    "note": "Projeto",
+    "sheetTitle": "Filme de campanha",
     "rows": [
       {
         "label": "Cliente",
@@ -43,8 +43,8 @@
       "href": "#aprovacoes"
     },
     "art": "art-dark",
-    "note": "Sala de aprovação · Exemplo",
-    "example": "Filme de campanha",
+    "note": "Sala de aprovação",
+    "sheetTitle": "Filme de campanha",
     "rows": [
       {
         "label": "Corte v01",
@@ -72,8 +72,8 @@
       "label": "Abrir a Roteiva"
     },
     "art": "art-paper",
-    "note": "Cliente recorrente · Exemplo",
-    "example": "Estúdio Horizonte",
+    "note": "Cliente recorrente",
+    "sheetTitle": "Estúdio Horizonte",
     "rows": [
       {
         "label": "Pacote",
@@ -101,8 +101,8 @@
       "label": "Abrir a Roteiva"
     },
     "art": "art-green",
-    "note": "Agenda · Exemplo",
-    "example": "Terça, 15 de dezembro",
+    "note": "Agenda",
+    "sheetTitle": "Terça, 15 de dezembro",
     "rows": [
       {
         "label": "09:00–10:00",
@@ -130,8 +130,8 @@
       "label": "Abrir a Roteiva"
     },
     "art": "art-dark",
-    "note": "Financeiro do projeto · Exemplo",
-    "example": "Resultado previsto",
+    "note": "Financeiro do projeto",
+    "sheetTitle": "Resultado previsto",
     "rows": [
       {
         "label": "Receita",
@@ -159,8 +159,8 @@
       "label": "Abrir a Roteiva"
     },
     "art": "art-paper",
-    "note": "Biblioteca · Exemplo",
-    "example": "Filme de campanha",
+    "note": "Biblioteca",
+    "sheetTitle": "Filme de campanha",
     "rows": [
       {
         "label": "Pré-produção",
@@ -175,6 +175,35 @@
       {
         "label": "Entregas",
         "value": "Corte-v02.mp4",
+        "marked": false
+      }
+    ]
+  },
+  {
+    "id": "equipe",
+    "label": "Equipe",
+    "heading": "Sua equipe, na mesma produção.",
+    "description": "Reúna quem cuida da produção, da captação e da edição em um espaço de trabalho compartilhado. Acompanhe o andamento dos projetos com a equipe, do briefing à entrega.",
+    "action": {
+      "label": "Abrir a Roteiva"
+    },
+    "art": "art-green",
+    "note": "Equipe",
+    "sheetTitle": "Estúdio Horizonte",
+    "rows": [
+      {
+        "label": "Produção",
+        "value": "Ana Costa",
+        "marked": false
+      },
+      {
+        "label": "Captação",
+        "value": "Bruno Lima",
+        "marked": false
+      },
+      {
+        "label": "Edição",
+        "value": "Camila Rocha",
         "marked": false
       }
     ]
