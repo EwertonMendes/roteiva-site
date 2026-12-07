@@ -154,7 +154,7 @@
     "id": "biblioteca",
     "label": "Biblioteca",
     "heading": "Encontre o arquivo no contexto certo.",
-    "description": "Navegue pelas pastas e pesquise materiais por projeto. Adicione arquivos e estruturas de pastas do Google Drive à sua biblioteca.",
+    "description": "Encontre os materiais de cada projeto na Biblioteca. Adicione arquivos do Google Drive ou do Dropbox e use esses materiais para criar aprovações e compartilhar o link de revisão com o cliente.",
     "action": {
       "label": "Abrir a Roteiva"
     },

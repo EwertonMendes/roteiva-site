@@ -242,7 +242,7 @@ async function checkSite(browser, mobile) {
 
   const cloudFaq = page.getByText('Posso usar meus arquivos do Google Drive e do Dropbox?', { exact: true });
   await cloudFaq.click();
-  await page.getByText('Sim. Você pode adicionar arquivos do Google Drive e do Dropbox', { exact: false }).waitFor();
+  await page.getByText(/Acesse seus arquivos do Google Drive ou do Dropbox.*Biblioteca do projeto.*criar uma aprovação e enviar o link/).waitFor();
   const labels = await page.locator('.feature .sheet .meta').allTextContents();
   assert.deepEqual(labels, ['Projeto', 'Sala de aprovação', 'Cliente recorrente', 'Agenda', 'Financeiro do projeto', 'Biblioteca', 'Equipe']);
 
