@@ -161,6 +161,9 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
+  cursor: pointer;
+}
+.laptop[data-slot="1"] .device-hit {
   cursor: zoom-in;
 }
 .laptop:has(.device-hit:hover) .laptop-lid {

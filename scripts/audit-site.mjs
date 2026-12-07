@@ -95,16 +95,34 @@ async function checkSite(browser, mobile) {
   const gallery = page.getByRole('dialog', { name: 'Galeria de telas da Roteiva' });
   const caption = gallery.locator('[data-gallery-title]');
   const close = gallery.getByRole('button', { name: 'Fechar galeria' });
-  const zoom = gallery.getByRole('button', { name: 'Zoom 100%' });
   const previous = gallery.getByRole('button', { name: 'Imagem anterior' });
   const next = gallery.getByRole('button', { name: 'Próxima imagem' });
   const viewport = gallery.getByRole('region', { name: 'Imagem em destaque' });
   const enlargedCapture = viewport.locator('img');
 
-  const calendarLaptop = page.getByRole('link', { name: 'Abrir captura de Calendário' });
-  await calendarLaptop.focus();
+  const calendarLaptop = page.locator('#preview-calendario .device-hit');
+  await calendarLaptop.scrollIntoViewIfNeeded();
+  const laptopPoint = await calendarLaptop.evaluate((link) => {
+    const box = link.getBoundingClientRect();
+    const y = Math.round(box.y + box.height / 2);
+    for (let x = Math.max(1, Math.ceil(box.x)); x < box.right; x += 3) {
+      if (document.elementFromPoint(x, y) === link) return { x, y };
+    }
+    return null;
+  });
+  assert.ok(laptopPoint, 'Notebook lateral deve ter uma área exposta clicável');
+  await calendarLaptop.evaluate((link) => {
+    link.parentElement.addEventListener('transitionrun', (event) => {
+      if (event.propertyName === 'transform') link.dataset.moved = 'true';
+    }, { once: true });
+  });
+  if (mobile) await page.touchscreen.tap(laptopPoint.x, laptopPoint.y);
+  else await page.mouse.click(laptopPoint.x, laptopPoint.y);
+  assert.equal(await page.locator('#preview-calendario').getAttribute('data-slot'), '1');
+  assert.ok(!(await gallery.isVisible()), 'O clique no notebook lateral só deve trocar a posição');
+  await page.locator('#preview-calendario .device-hit[data-moved="true"]').waitFor({ state: 'attached' });
   await calendarLaptop.press('Enter');
-  assert.equal(await caption.textContent(), 'Calendário');
+  await gallery.getByText('Calendário', { exact: true }).waitFor();
   await close.click();
   await enlargedCapture.waitFor({ state: 'detached' });
   assert.ok(await calendarLaptop.evaluate((link) => link === document.activeElement));
@@ -121,38 +139,72 @@ async function checkSite(browser, mobile) {
   await enlargedCapture.evaluate((image) => image.decode());
   await page.screenshot({ path: path.join(output, label + '-galeria.png'), animations: 'disabled' });
 
-  await zoom.click();
-  assert.equal(await zoom.getAttribute('aria-pressed'), 'true');
-  assert.ok(await viewport.evaluate((element) => element.scrollHeight > element.clientHeight));
-  await viewport.evaluate((element) => { element.scrollTop = 200; });
-  assert.equal(await viewport.evaluate((element) => element.scrollTop), 200);
-  await previous.click();
-  assert.equal(await caption.textContent(), 'Financeiro');
-  assert.equal(await zoom.getAttribute('aria-pressed'), 'false');
-
+  assert.equal(await gallery.getByRole('button', { name: /zoom/i }).count(), 0);
   const screen = await viewport.boundingBox();
   const x = Math.round(screen.x + screen.width / 2);
   const y = Math.round(screen.y + screen.height / 2);
+  const waitScale = (expanded) => page.waitForFunction((isExpanded) => {
+    const image = document.querySelector('.gallery-viewport img');
+    const scale = new DOMMatrix(getComputedStyle(image).transform).a;
+    return isExpanded ? scale > 1.3 : scale === 1;
+  }, expanded);
+
   if (mobile) {
     const cdp = await page.context().newCDPSession(page);
+    const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const pinch = async (from, to) => {
+      const fingers = (gap) => [{ x: x - gap, y, id: 1 }, { x: x + gap, y, id: 2 }];
+      await touch('touchStart', fingers(from));
+      for (let step = 1; step <= 5; step += 1) {
+        await delay(24);
+        await touch('touchMove', fingers(from + (to - from) * step / 5));
+      }
+      await touch('touchEnd', []);
+    };
     try {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + 110, y }] });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 100, y }] });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await pinch(34, 92);
+      await waitScale(true);
+      await pinch(92, 30);
+      await waitScale(false);
+      assert.equal(await caption.textContent(), 'Projetos');
+      await touch('touchStart', [{ x: x + 110, y }]);
+      await delay(45);
+      await touch('touchMove', [{ x, y }]);
+      await delay(45);
+      await touch('touchMove', [{ x: x - 100, y }]);
+      await touch('touchEnd', []);
     } finally {
       await cdp.detach();
     }
   } else {
+    const before = await enlargedCapture.boundingBox();
+    const focusY = y - 64;
+    await page.mouse.move(x, focusY);
+    await page.mouse.wheel(0, -280);
+    await waitScale(true);
+    const after = await enlargedCapture.boundingBox();
+    assert.ok(Math.abs((focusY - before.y) / before.height - (focusY - after.y) / after.height) < 0.02);
+    await page.mouse.down();
+    await page.mouse.move(x, focusY + 75, { steps: 6 });
+    await page.mouse.up();
+    assert.equal(await caption.textContent(), 'Projetos');
+    await page.mouse.wheel(0, 400);
+    await waitScale(false);
     await page.mouse.move(x + 110, y);
     await page.mouse.down();
     await page.mouse.move(x - 100, y, { steps: 6 });
     await page.mouse.up();
   }
+  await gallery.getByText('Aprovação', { exact: true }).waitFor();
+  await previous.click();
   await gallery.getByText('Projetos', { exact: true }).waitFor();
   await next.click();
-  assert.equal(await caption.textContent(), 'Aprovação');
+  await gallery.getByText('Aprovação', { exact: true }).waitFor();
   await page.keyboard.press('ArrowRight');
-  assert.equal(await caption.textContent(), 'Calendário');
+  await gallery.getByText('Calendário', { exact: true }).waitFor();
+  await page.keyboard.press('+');
+  await page.keyboard.press('+');
+  await waitScale(true);
 
   await page.keyboard.press('Escape');
   await enlargedCapture.waitFor({ state: 'detached' });
@@ -161,6 +213,7 @@ async function checkSite(browser, mobile) {
   assert.equal(await page.getByRole('button', { name: 'Projetos', exact: true }).getAttribute('aria-pressed'), 'true');
   for (let repeat = 0; repeat < 5; repeat += 1) {
     await open.click();
+    await waitScale(false);
     await close.click();
     await enlargedCapture.waitFor({ state: 'detached' });
   }
@@ -212,6 +265,10 @@ async function checkFallbacks(browser) {
 
   const reduced = await browser.newPage({ reducedMotion: 'reduce' });
   await reduced.goto(url);
+  const laptop = reduced.locator('#preview-calendario');
+  await laptop.getByRole('link', { name: 'Selecionar notebook de Calendário' }).press('Enter');
+  assert.equal(await laptop.getAttribute('data-slot'), '1');
+  assert.equal(await laptop.evaluate((element) => element.getAnimations().length), 0);
   await reduced.getByRole('tab', { name: 'Financeiro' }).click();
   assert.equal(await reduced.locator('#financeiro .sheet').evaluate((el) => getComputedStyle(el).animationName), 'none');
   await reduced.close();
