@@ -1,10 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 ---
+
 <BaseLayout title="Página não encontrada | Roteiva" description="A página solicitada não foi encontrada." noindex>
-  <main id="conteudo" class="mx-auto max-w-3xl px-6 py-24">
-    <h1 class="text-4xl font-semibold">Página não encontrada</h1>
-    <p class="mt-4">O endereço pode ter mudado.</p>
-    <a class="mt-6 inline-block" href="/">Voltar para o início</a>
+  <SiteHeader />
+  <main id="conteudo" class="wrap site-preview" tabindex="-1">
+    <h1>Página não encontrada</h1>
+    <p>O endereço pode ter mudado.</p>
+    <a class="btn primary" href="/">Voltar para o início</a>
   </main>
+  <SiteFooter />
 </BaseLayout>

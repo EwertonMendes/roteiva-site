@@ -1,0 +1,27 @@
+---
+import wordmark from '../assets/brand/roteiva-wordmark.svg?url';
+
+const home = Astro.url.pathname === '/';
+---
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <a href={home ? '#inicio' : '/'} aria-label="Roteiva, voltar ao início">
+        <img src={wordmark} alt="" width="121" height="32" loading="lazy" />
+      </a>
+      <nav aria-label="Rodapé">
+        <a href={home ? '#plataforma' : '/#plataforma'}>Plataforma</a>
+        <a href="/planos/">Planos</a>
+        <a href="/blog/">Blog</a>
+        <a href="https://app.roteiva.com/suporte.html">Suporte</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>Roteiva · Gestão audiovisual</span>
+      <div>
+        <a href="https://app.roteiva.com/privacidade.html">Privacidade</a>
+        <a href="https://app.roteiva.com/termos.html">Termos</a>
+      </div>
+    </div>
+  </div>
+</footer>

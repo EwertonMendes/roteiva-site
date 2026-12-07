@@ -1,0 +1,70 @@
+---
+import photo from '../assets/media/set.webp';
+import photoSmall from '../assets/media/set-small.webp';
+---
+<section class="review" id="aprovacoes">
+  <div class="wrap review-grid">
+    <div class="review-copy">
+      <h2>Aprovação sem perder o fio.</h2>
+      <p>Organize os materiais de revisão em uma sala de aprovação. Compartilhe com o cliente e consulte o andamento de cada versão no mesmo lugar.</p>
+      <a class="btn primary" href="https://app.roteiva.com/">Acessar a plataforma</a>
+    </div>
+    <div class="review-demo" data-review-demo>
+      <div class="preview-image">
+        <img src={photo.src} srcset={`${photoSmall.src} 480w, ${photo.src} 880w`}
+          sizes="(max-width: 640px) calc(100vw - 36px), 550px" width={photo.width} height={photo.height}
+          alt="Operador de câmera em um estúdio de filmagem" loading="lazy" decoding="async" />
+        <span id="version-label">Corte v02</span>
+      </div>
+      <div class="review-controls">
+        <div class="review-top">
+          <div><span class="meta">Demonstração de revisão</span><h3>Filme de campanha</h3></div>
+          <span class="review-badge" id="review-status">Em revisão</span>
+        </div>
+        <div class="version-controls" hidden>
+          <div class="versions" role="group" aria-label="Versão do corte">
+            <button type="button" data-version="1" aria-pressed="false">v01</button>
+            <button type="button" data-version="2" aria-pressed="true">v02</button>
+          </div>
+          <button type="button" class="approve">Simular aprovação</button>
+        </div>
+        <p id="review-feedback" role="status">O corte v02 está pronto para o cliente revisar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-review-demo]');
+  const controls = demo?.querySelector<HTMLElement>('.version-controls');
+  const approve = demo?.querySelector<HTMLButtonElement>('.approve');
+  const label = demo?.querySelector('#version-label');
+  const status = demo?.querySelector('#review-status');
+  const feedback = demo?.querySelector('#review-feedback');
+
+  const previous = controls?.querySelector<HTMLButtonElement>('[data-version="1"]');
+  const latest = controls?.querySelector<HTMLButtonElement>('[data-version="2"]');
+
+  if (controls && approve && label && status && feedback && previous && latest) {
+    const render = (firstVersion: boolean, approved: boolean) => {
+      label.textContent = firstVersion ? 'Corte v01' : 'Corte v02';
+      status.textContent = firstVersion ? 'Ajustes solicitados' : approved ? 'Aprovado' : 'Em revisão';
+      feedback.textContent = firstVersion
+        ? 'O primeiro corte voltou com um pedido de ajustes.'
+        : approved ? 'Corte v02 aprovado na demonstração.' : 'O corte v02 está pronto para o cliente revisar.';
+      approve.disabled = firstVersion || approved;
+      previous.setAttribute('aria-pressed', String(firstVersion));
+      latest.setAttribute('aria-pressed', String(!firstVersion));
+    };
+
+    let approved = false;
+    previous.addEventListener('click', () => render(true, approved));
+    latest.addEventListener('click', () => render(false, approved));
+    approve.addEventListener('click', () => {
+      approved = true;
+      render(false, approved);
+      latest.focus({ preventScroll: true });
+    });
+    controls.hidden = false;
+  }
+</script>

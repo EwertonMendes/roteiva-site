@@ -1,0 +1,190 @@
+[
+  {
+    "slug": "briefing-para-o-set",
+    "title": "O briefing que vai para o set.",
+    "topic": "Pré-produção",
+    "description": "Cinco perguntas para transformar o pedido do cliente em decisões de roteiro, captação e entrega.",
+    "sections": [
+      {
+        "id": "parte-1",
+        "heading": "O que o vídeo precisa fazer?",
+        "paragraphs": [
+          "“Apresentar a marca” cabe em quase qualquer projeto. Peça ao cliente que complete a frase: depois de ver o filme, a pessoa deve conseguir fazer o quê? Se a resposta for reconhecer um produto, ele precisa aparecer com clareza. Se for entender um serviço, talvez a cena mais importante seja uma demonstração."
+        ]
+      },
+      {
+        "id": "parte-2",
+        "heading": "Quem vai assistir, e onde?",
+        "paragraphs": [
+          "Um depoimento pensado para uma sala de evento pode depender de som. O mesmo corte, no celular, talvez comece sem áudio. Registre o canal, o formato de tela e a duração de cada entrega. Planejar uma versão vertical agora muda o enquadramento que a equipe escolhe no set."
+        ]
+      },
+      {
+        "id": "parte-3",
+        "heading": "O que precisa entrar no quadro?",
+        "paragraphs": [
+          "Troque a lista de adjetivos por imagens que alguém consiga gravar. “Mostrar cuidado” pode virar três planos: a mão conferindo uma peça, o olhar de quem inspeciona e a peça pronta. Marque quais planos são indispensáveis e quais podem cair se a locação atrasar."
+        ]
+      },
+      {
+        "id": "parte-4",
+        "heading": "O que a equipe precisa confirmar?",
+        "paragraphs": [
+          "Anote quem abre a locação, a janela de silêncio para som direto e o horário em que a pessoa entrevistada estará disponível. Dê um responsável a cada resposta pendente. Uma dúvida que ninguém assume costuma reaparecer quando a câmera já está montada."
+        ]
+      },
+      {
+        "id": "parte-5",
+        "heading": "Quem aprova a entrega?",
+        "paragraphs": [
+          "Feche a conversa com os arquivos esperados, o primeiro prazo e o nome de quem consolida o retorno. Leia esse resumo em voz alta. Se duas pessoas imaginavam finais diferentes, esse é o momento mais barato para descobrir."
+        ]
+      }
+    ],
+    "checklist": {
+      "title": "Antes de fechar o briefing",
+      "items": [
+        "Objetivo e público definidos",
+        "Formatos e durações registrados",
+        "Planos indispensáveis listados",
+        "Pendências com responsáveis",
+        "Pessoa que aprova e data combinadas"
+      ]
+    }
+  },
+  {
+    "slug": "ordem-do-dia",
+    "title": "Uma ordem do dia que cabe no bolso.",
+    "topic": "No set",
+    "description": "Como distribuir horários, locações e contatos para que cada pessoa saiba onde precisa estar.",
+    "sections": [
+      {
+        "id": "parte-1",
+        "heading": "Comece pelo primeiro plano",
+        "paragraphs": [
+          "“Chegada às 8h” pode significar portão aberto, equipe reunida ou câmera rodando. Separe esses horários. Se o primeiro plano precisa sair às 9h, reserve antes dele o tempo de acesso, descarga, montagem, som e preparação de quem vai aparecer."
+        ]
+      },
+      {
+        "id": "parte-2",
+        "heading": "Agrupe pelo que custa mudar",
+        "paragraphs": [
+          "Monte os blocos por locação, posição de luz e disponibilidade do elenco. Dentro de um mesmo bloco, grave primeiro o plano que sustenta a sequência. Assim, se a equipe perder quinze minutos, fica claro qual complemento pode esperar."
+        ]
+      },
+      {
+        "id": "parte-3",
+        "heading": "Teste o dia no relógio",
+        "paragraphs": [
+          "Imagine uma entrevista às 09h00, seguida de imagens de apoio às 10h15. Se a troca de sala leva vinte minutos, o último take da entrevista precisa terminar antes das 09h55. Escreva o deslocamento como um bloco próprio e inclua uma janela para cópia dos cartões."
+        ]
+      },
+      {
+        "id": "parte-4",
+        "heading": "Distribua uma única versão",
+        "paragraphs": [
+          "No topo da folha, escreva a data da gravação, a versão e o ponto de encontro com uma referência de acesso. Deixe um contato de produção para imprevistos. Se a programação mudar, destaque a mudança e envie a folha revisada no mesmo canal."
+        ]
+      }
+    ],
+    "checklist": {
+      "title": "Conferência antes de enviar",
+      "items": [
+        "Acesso e ponto de encontro conferidos",
+        "Primeiro plano com horário definido",
+        "Deslocamentos e pausas previstos",
+        "Versão atual enviada à equipe"
+      ]
+    }
+  },
+  {
+    "slug": "feedback-de-corte",
+    "title": "Do comentário ao próximo corte.",
+    "topic": "Pós-produção",
+    "description": "Um jeito simples de transformar “não senti o ritmo” em uma orientação que a montagem consegue testar.",
+    "sections": [
+      {
+        "id": "parte-1",
+        "heading": "Marque o trecho",
+        "paragraphs": [
+          "Comece com a versão e o intervalo de tempo. Dois cortes podem começar com o mesmo plano e terminar em durações diferentes. “V03, de 00:12 a 00:18” continua fazendo sentido quando a conversa sai da sala de edição."
+        ]
+      },
+      {
+        "id": "parte-2",
+        "heading": "Descreva o que aconteceu",
+        "paragraphs": [
+          "Em vez de pedir que fique “mais dinâmico”, conte onde a sua atenção se perdeu. Por exemplo: “A fala anuncia o produto aos 12 segundos, mas só consigo identificá-lo aos 18”. Agora a montagem tem uma pergunta concreta para resolver."
+        ]
+      },
+      {
+        "id": "parte-3",
+        "heading": "Separe intenção de solução",
+        "paragraphs": [
+          "Se o propósito é reconhecer o produto antes do depoimento, adiantar o plano detalhe é uma possibilidade. Encurtar uma pausa ou mudar a ordem das falas também pode funcionar. Registrar a intenção permite que a pessoa editora teste essas alternativas."
+        ]
+      },
+      {
+        "id": "parte-4",
+        "heading": "Feche a rodada",
+        "paragraphs": [
+          "Peça a uma pessoa que reúna os comentários e resolva pedidos conflitantes. Registre o que é ajuste obrigatório e o que é sugestão. Ao enviar o próximo corte, identifique a versão e diga quais trechos precisam de nova decisão."
+        ]
+      }
+    ],
+    "checklist": {
+      "title": "Ao revisar um corte",
+      "items": [
+        "Versão e timecode indicados",
+        "Problema descrito com um exemplo",
+        "Intenção do ajuste registrada",
+        "Retorno da equipe consolidado"
+      ]
+    }
+  },
+  {
+    "slug": "custo-da-diaria",
+    "title": "O que entra no custo de uma diária?",
+    "topic": "Gestão",
+    "description": "Uma conta de produção para enxergar o trabalho que começa antes da câmera e continua depois do set.",
+    "sections": [
+      {
+        "id": "parte-1",
+        "heading": "Conte o trabalho fora do set",
+        "paragraphs": [
+          "Uma gravação de um dia pode consumir uma manhã de preparação e uma tarde de organização dos arquivos. Liste atividades, pessoas e tempo previsto. Se edição ou revisões fizerem parte da entrega, dê a elas uma linha própria."
+        ]
+      },
+      {
+        "id": "parte-2",
+        "heading": "Separe os grupos de custo",
+        "paragraphs": [
+          "Comece por equipe, equipamento e operação. Equipe inclui o seu próprio tempo. Equipamento pode envolver locação, mídia ou acessórios específicos. Em operação, registre transporte, alimentação e acesso à locação. Anote quantidade e valor unitário para reconhecer o que muda se o plano de gravação mudar."
+        ]
+      },
+      {
+        "id": "parte-3",
+        "heading": "Faça uma conta que outra pessoa consiga revisar",
+        "paragraphs": [
+          "Em um exemplo fictício, R$ 900 de equipe, R$ 250 de equipamento e R$ 150 de operação somam R$ 1.300 de custo direto. Se uma segunda locação acrescentar R$ 80 de transporte, o total passa a R$ 1.380. O preço apresentado ao cliente também depende do escopo, dos demais custos do estúdio e da margem definida para o trabalho."
+        ]
+      },
+      {
+        "id": "parte-4",
+        "heading": "Compare previsto e realizado",
+        "paragraphs": [
+          "Depois da entrega, registre os valores que realmente saíram e as horas gastas. Se a montagem ficou mais longa, anote o motivo ao lado da diferença. Essa observação é mais informativa para a próxima proposta do que simplesmente aumentar todas as linhas."
+        ]
+      }
+    ],
+    "checklist": {
+      "title": "Ao revisar a estimativa",
+      "items": [
+        "Preparação e pós incluídas no escopo",
+        "Equipe, equipamento e operação separados",
+        "Premissas de quantidade registradas",
+        "Espaço reservado para o custo realizado"
+      ]
+    }
+  }
+]

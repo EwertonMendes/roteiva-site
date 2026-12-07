@@ -8,23 +8,18 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "node scripts/prepare-decoders.mjs && astro dev",
+    "dev": "astro dev",
     "check": "astro check",
-    "build": "node scripts/prepare-decoders.mjs && astro build",
+    "build": "astro build",
     "preview": "astro preview",
     "verify": "node scripts/verify-build.mjs"
   },
   "dependencies": {
     "astro": "^6.0.0",
-    "@astrojs/sitemap": "^3.6.0",
-    "tailwindcss": "^4.1.0",
-    "@tailwindcss/vite": "^4.1.0",
-    "gsap": "^3.13.0",
-    "three": "^0.182.0"
+    "@astrojs/sitemap": "^3.6.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
-    "typescript": "~5.9.3",
-    "@types/three": "^0.182.0"
+    "typescript": "~5.9.3"
   }
 }

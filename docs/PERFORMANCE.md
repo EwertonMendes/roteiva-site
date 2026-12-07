@@ -1,5 +1,13 @@
 # Performance do Roteiva Site
 
+## Site institucional e blog (ADR-013)
+
+A versão atual usa CSS para os dispositivos e módulos TypeScript para cada interação. As prévias WebP variam conforme a largura e a captura ampliada só é carregada quando solicitada. As três fontes locais são WOFF2 com subconjunto latino e licença Ubuntu. O script de verificação mede até 15 KiB de CSS gzip, 10 KiB de JavaScript gzip e 100 KiB de fontes.
+
+A CI mede a homepage e o blog com Lighthouse, testa os controles em Chromium e publica os relatórios. Os resultados são de laboratório. Acompanhar as métricas de campo após a publicação.
+
+## Histórico do filme interativo
+
 Baseline Lighthouse 12.6 em PROD (run 46343856668): mobile 46/100 performance, TBT 11.715,5 ms, CLS 0,779; desktop 69/100, TBT 4.816,5 ms, CLS 0. Acessibilidade e SEO 100, boas práticas 93. As pontuações variam por execução; não confundir com CrUX.
 Primeira versão candidata no preview da CI: performance 100 em ambos os perfis, TBT 0 e CLS 0; acessibilidade/SEO 100, boas práticas 96 (erro de console a diagnosticar). O gate bloqueou publicação. Dados dos relatórios JSON e HTML no artefato da execução.
 

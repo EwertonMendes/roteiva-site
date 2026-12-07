@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import articles from '../../data/articles.json';
+import photo from '../../assets/media/set.webp';
+import photoSmall from '../../assets/media/set-small.webp';
+import '../../styles/journal.css';
+
+const [lead, ...stories] = articles;
+if (!lead) throw new Error('O blog precisa de um artigo em destaque.');
+---
+
+<BaseLayout title="Ideias em foco | Blog da Roteiva" description="Guias de produção audiovisual sobre briefing, captação, montagem e gestão de diárias." theme="paper">
+  <SiteHeader />
+  <main id="conteudo" class="journal-wrap blog-index" tabindex="-1">
+    <div class="edition-head">
+      <h1>Ideias em foco<span>.</span></h1>
+      <p>O blog da Roteiva para quem organiza, grava e entrega vídeo.</p>
+    </div>
+    <article class="lead-story">
+      <img src={photo.src} srcset={`${photoSmall.src} 480w, ${photo.src} 880w`}
+        sizes="(max-width: 520px) calc(100vw - 36px), 61vw" width={photo.width} height={photo.height}
+        alt="Operador de câmera entre dois painéis de luz em um estúdio" fetchpriority="high" />
+      <div class="lead-copy">
+        <span class="topic">{lead.topic}</span>
+        <h2><a href={`/blog/${lead.slug}/`}>{lead.title}</a></h2>
+        <p>{lead.description}</p>
+        <a class="read-guide" href={`/blog/${lead.slug}/`}>Ler o guia <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+    <section class="more-stories" aria-labelledby="mais">
+      <h2 id="mais">Mais leituras</h2>
+      <div class="story-grid">
+        {stories.map((story) => (
+          <article class="story-card">
+            <a href={`/blog/${story.slug}/`}>
+              {story.slug === 'ordem-do-dia' && (
+                <div class="cover cover-set" aria-hidden="true"><span class="calltime">08<span>:</span>00</span><span class="cover-note">Chamada de equipe</span></div>
+              )}
+              {story.slug === 'feedback-de-corte' && (
+                <div class="cover cover-edit" aria-hidden="true"><span class="timecode">00:12 — 00:18</span><span class="timeline"></span><span class="playhead"></span></div>
+              )}
+              {story.slug === 'custo-da-diaria' && (
+                <div class="cover cover-cost" aria-hidden="true"><span class="cost-ring"></span><span class="cost-type">Custo da diária</span><span class="cost-total">R$ 1.300</span></div>
+              )}
+              <span class="topic">{story.topic}</span>
+              <h3>{story.title}</h3>
+              <p>{story.description}</p>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>

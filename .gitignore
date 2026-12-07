@@ -8,8 +8,4 @@ dist/
 gha-creds-*.json
 firebase-debug.log*
 .DS_Store
-
-public/cinematic/decoders/
-
-/public/cinematic/versioned/three-0.182.0/
 /performance-reports/

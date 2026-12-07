@@ -1,0 +1,57 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import articles from '../../data/articles.json';
+import '../../styles/journal.css';
+
+export function getStaticPaths() {
+  return articles.map((article, index) => ({
+    params: { slug: article.slug },
+    props: { article, next: articles[(index + 1) % articles.length] ?? article },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { article, next } = Astro.props;
+---
+
+<BaseLayout title={`${article.title} | Blog da Roteiva`} description={article.description} type="article" theme="paper">
+  <SiteHeader />
+  <main id="conteudo" class="journal-wrap reading" tabindex="-1">
+    <a class="back-blog" href="/blog/"><span aria-hidden="true">←</span> Blog da Roteiva</a>
+    <article>
+      <header class="article-head">
+        <div class="article-meta"><span class="topic">{article.topic}</span><span>Redação Roteiva</span></div>
+        <h1>{article.title}</h1>
+        <p class="deck">{article.description}</p>
+      </header>
+      <div class="article-grid">
+        <nav class="contents" aria-label="Neste artigo">
+          <p>Neste artigo</p>
+          <ol>
+            {article.sections.map(({ id, heading }) => <li><a href={`#${id}`}>{heading}</a></li>)}
+          </ol>
+        </nav>
+        <div class="article-copy">
+          {article.sections.map(({ id, heading, paragraphs }) => (
+            <section id={id}>
+              <h2>{heading}</h2>
+              {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+            </section>
+          ))}
+          <fieldset class="field-notes">
+            <legend>{article.checklist.title}</legend>
+            {article.checklist.items.map((item) => <label><input type="checkbox" /><span>{item}</span></label>)}
+          </fieldset>
+          <a class="next-story" href={`/blog/${next.slug}/`}>
+            <span>Próxima leitura</span>
+            <strong>{next.title} <i aria-hidden="true">→</i></strong>
+          </a>
+        </div>
+      </div>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

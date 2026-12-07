@@ -1,23 +1,29 @@
 ---
 import SEO from '../components/SEO.astro';
 import '../styles/global.css';
+
 interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  type?: 'website' | 'article';
+  theme?: 'dark' | 'paper';
 }
+
+const { theme = 'dark', ...seo } = Astro.props;
 ---
 <!doctype html>
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={theme === 'paper' ? '#f2f1ed' : '#101214'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <SEO {...Astro.props} />
+    <SEO {...seo} />
     <slot name="head" />
   </head>
-  <body>
-    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <body id="inicio" class:list={[{ journal: theme === 'paper' }]}>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <slot />
   </body>
 </html>

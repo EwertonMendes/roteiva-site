@@ -1,69 +1,43 @@
 ---
-import SiteHeader from '../components/SiteHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import '../styles/cinematic.css';
-import '../styles/cinematic-intro.css';
-import CinematicIntro from '../components/cinematic/CinematicIntro.astro';
-import sequence from '../motion/sequence-manifest.json';
-const { mobile,desktop }=sequence.profiles;
-const chapters = [
-  { label: 'O início', title: 'Da primeira ideia à entrega final.', text: 'A plataforma de gestão audiovisual que conecta seus projetos, clientes e entregas.', },
-  { label: 'Organização', title: 'Menos caos. Mais criação.', text: 'Projetos, clientes e materiais organizados em um só lugar. Mais clareza sobre o que precisa acontecer agora.', },
-  { label: 'Colaboração', title: 'O feedback certo. No frame certo.', text: 'Compartilhe seus vídeos e reúna os comentários do cliente no instante exato da reprodução.', },
-  { label: 'Entrega', title: 'Da revisão à aprovação.', text: 'Acompanhe ajustes, escolhas de materiais e decisões de aprovação em um fluxo mais claro.', },
-  { label: 'Roteiva', title: 'Você cria. O Roteiva organiza.', text: 'Uma experiência profissional para quem vive de produzir conteúdo audiovisual.', },
-];
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import ProductShowcase from '../components/ProductShowcase.astro';
+import FeatureExplorer from '../components/FeatureExplorer.astro';
+import ReviewDemo from '../components/ReviewDemo.astro';
+import ubuntuBold from '../assets/fonts/ubuntu-bold.woff2?url';
+import '../styles/home.css';
 ---
-<BaseLayout title="Roteiva | Gestão audiovisual" description="Organize projetos audiovisuais, colabore com clientes e simplifique revisões e aprovações de vídeos.">
-  <Fragment slot="head">
-  <script is:inline>
-    // Select the scroll geometry before the body can paint. Without JS, all chapters remain readable.
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
-        !matchMedia('(max-height: 540px) and (orientation: landscape)').matches) {
-      document.documentElement.classList.add('film-motion');
-      if (!location.hash) {
-        document.documentElement.classList.add('lens-active');
-        // Independent fail-open guard, including if the module never starts.
-        setTimeout(() => {
-          if (document.documentElement.classList.contains('lens-active')) {
-            window.dispatchEvent(new Event('roteiva:lens-timeout'));
-            document.documentElement.classList.remove('lens-active');
-            document.querySelectorAll('[data-lens-inert]').forEach(el => { el.removeAttribute('inert'); el.removeAttribute('data-lens-inert'); });
-          }
-        }, 25000);
-      }
-    }
-  </script>
-  </Fragment>
-  <CinematicIntro />
+
+<BaseLayout title="Roteiva | Gestão audiovisual" description="Organize projetos, clientes, aprovações, agenda e financeiro com a Roteiva, a plataforma de gestão para quem produz vídeo.">
+  <link slot="head" rel="preload" href={ubuntuBold} as="font" type="font/woff2" crossorigin="anonymous" />
   <SiteHeader />
-  <main id="conteudo">
-    <div id="experiencia" class="film" data-film data-phase="boot">
-      <div class="film-stage">
-        <div class="film-light" aria-hidden="true"></div>
-        <div class="film-device" aria-hidden="true">
-          <picture class="film-preview" data-film-preview>
-            <source media="(max-width: 768px) and (orientation: portrait)" srcset={mobile.poster.url} width={mobile.width} height={mobile.height} />
-            <img src={desktop.poster.url} width={desktop.width} height={desktop.height} alt="" fetchpriority="high" decoding="async" />
-          </picture>
-          <canvas class="film-canvas" aria-hidden="true"></canvas>
-        </div>
-        <span class="film-sr-only" role="status" data-scene-status></span>
-        <div class="film-copy">
-          {chapters.map((chapter,index)=><article class="film-beat" data-beat={index} data-active={index===0 ? true : undefined}>
-            <p class="film-kicker">{chapter.label}</p>
-            {index===0?<h1>{chapter.title}</h1>:<h2>{chapter.title}</h2>}
-            <p class="film-description">{chapter.text}</p>
-            {index===0&&<a class="film-button" href="https://app.roteiva.com/">Conhecer o Roteiva <span aria-hidden="true">↗</span></a>}
-          </article>)}
-        </div>
-        <div class="film-bottom" aria-hidden="true"><span class="film-hint">Role para descobrir <span>↓</span></span><div class="film-progress"><i></i></div></div>
-      </div>
-    </div>
-    <footer class="film-end"><p class="film-kicker">O próximo frame é seu.</p><h2>Seu trabalho merece<br/>um fluxo melhor.</h2><p>Conheça o Roteiva e descubra uma forma mais organizada de produzir.</p><a class="film-button" href="https://app.roteiva.com/">Acessar o Roteiva <span aria-hidden="true">↗</span></a><div class="film-end-meta"><span>Roteiva</span><span>Gestão audiovisual</span></div></footer>
+  <main id="conteudo" tabindex="-1">
+    <section class="hero" id="experiencia" aria-labelledby="hero-title">
+      <div class="wrap hero-copy">
+<h1 id="hero-title">Da primeira ideia<br/> <em>à entrega final.</em></h1>
+<p>A plataforma de gestão audiovisual que conecta projetos, clientes e entregas de quem vive de produzir vídeo.</p>
+<div class="actions"><a class="btn primary" href="https://app.roteiva.com/">Acessar a Roteiva</a><a class="btn btn-outline" href="#plataforma">Explorar a plataforma</a></div>
+</div>
+      <ProductShowcase />
+    </section>
+    <div class="scope"><div class="wrap scope-inner"><span><i aria-hidden="true"></i> Para quem vive de criar</span><span>Filmmakers</span><span>Freelancers</span><span>Produtoras</span></div></div>
+    <FeatureExplorer />
+    <ReviewDemo />
+    <section class="faq light" id="duvidas">
+<div class="wrap faq-grid">
+<div><h2>Dúvidas frequentes.</h2><p>Precisa de ajuda para acessar a plataforma?</p><a class="text-link" href="https://app.roteiva.com/suporte.html">Falar com o suporte</a></div>
+<div class="questions">
+<details><summary>Para quem é a Roteiva?</summary><p>Para filmmakers, freelancers e produtoras que querem acompanhar projetos, clientes e a operação audiovisual em um só espaço.</p></details>
+<details><summary>Meu cliente precisa de conta para revisar?</summary><p>Na modalidade de aprovação por link, o cliente pode acessar a revisão dentro da validade configurada, sem entrar com Google.</p></details>
+<details><summary>Posso usar meus arquivos do Google Drive?</summary><p>Sim. Você pode adicionar materiais existentes ou trazer a estrutura de pastas do Drive para a Biblioteca de um projeto.</p></details>
+<details><summary>Onde posso consultar os planos?</summary><p>Consulte a disponibilidade na <a href="/planos/">página oficial de planos</a>.</p></details>
+</div>
+</div>
+</section>
+    <section class="outro">
+<div class="wrap"><h2>Seu trabalho,<br/> em ordem.</h2><p>Mais espaço para o que você faz de melhor.</p><a class="btn dark" href="https://app.roteiva.com/">Acessar a Roteiva</a></div>
+</section>
   </main>
+  <SiteFooter />
 </BaseLayout>
-<script>
-  import { startFilm } from '../motion/film-bootstrap';
-  startFilm();
-</script>

@@ -20,4 +20,4 @@ pnpm build
 pnpm verify
 ```
 
-A versão disponível hoje ainda é a fundação, não o design final. Publicação exclusivamente via GitHub Actions; sem DEV ou deploy local. A infraestrutura isolada usa o projeto Firebase `roteiva-site-inst-prod` e o Hosting site `roteiva-site-inst-prod`. `roteiva.com` e `www` agora servem esse site; os próximos deploys validam também a homepage e o sitemap no domínio canônico.
+O site institucional e o blog Ideias em foco compartilham o layout Astro. Os artigos ficam em `src/data/articles.json`. Publicação exclusivamente via GitHub Actions; sem DEV ou deploy local. A infraestrutura isolada usa o projeto Firebase `roteiva-site-inst-prod` e o Hosting site `roteiva-site-inst-prod`. `roteiva.com` e `www` agora servem esse site; os próximos deploys validam também a homepage e o sitemap no domínio canônico.

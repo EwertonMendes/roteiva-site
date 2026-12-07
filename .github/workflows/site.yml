@@ -30,7 +30,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: node scripts/verify-device-layout.mjs
       - run: pnpm build
       - run: pnpm verify
       - name: Auditoria de performance e experiência real
@@ -135,30 +134,17 @@ jobs:
           check_site() {
             check_file "$1" '' dist/index.html
             check_file "$1" sitemap-index.xml dist/sitemap-index.xml
-            check_file "$1" brand/roteiva-wordmark-white.svg dist/brand/roteiva-wordmark-white.svg
-            for screen in projects-v1 review-v1 overview-portrait-v1; do
-              path="cinematic/screens/$screen.webp"
-              check_file "$1" "$path" "dist/$path"
-            done
+            check_file "$1" sitemap-0.xml dist/sitemap-0.xml
             check_file "$1" planos/ dist/planos/index.html
             check_file "$1" blog/ dist/blog/index.html
-            for model in laptop tablet; do
-              for lod in 0 1; do
-                path="cinematic/models/tevy/$model-v1-lod$lod.glb"
-                check_file "$1" "$path" "dist/$path"
-              done
+            for article in dist/blog/*/index.html; do
+              path="${article#dist/}"
+              check_file "$1" "${path%index.html}" "$article"
             done
             check_file "$1" favicon.svg dist/favicon.svg
             while IFS= read -r -d '' file; do
               check_file "$1" "${file#dist/}" "$file"
-            done < <(find dist/cinematic/versioned dist/brand/versioned -type f ! -name "film-*-high-*" ! -name "film-*-low-*" -print0)
-            for profile in desktop mobile; do
-              for quality in low high; do
-                file="$(find dist/cinematic/versioned -name "film-$profile-$quality-00-*.webp" -print -quit)"
-                test -n "$file"
-                check_file "$1" "${file#dist/}" "$file"
-              done
-            done
+            done < <(find dist/_astro -type f \( -name '*.css' -o -name '*.js' \) -print0)
           }
           check_site "https://$FIREBASE_HOSTING_SITE_ID.web.app"
           if [[ "$PRODUCTION_DOMAIN_READY" == 'true' ]]; then

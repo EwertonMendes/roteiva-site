@@ -1,14 +1,71 @@
 ---
-import { brand } from '../motion/assets';
-const current=Astro.url.pathname;
-const links=[{href:'/#experiencia',label:'A experiência'},{href:'/planos/',label:'Planos'},{href:'/blog/',label:'Blog'}];
+import wordmark from '../assets/brand/roteiva-wordmark.svg?url';
+
+const path = Astro.url.pathname;
+const home = path === '/';
+const blogCurrent: 'page' | 'location' | undefined = path === '/blog/' ? 'page' : path.startsWith('/blog/') ? 'location' : undefined;
+const links: Array<{ href: string; label: string; current?: typeof blogCurrent }> = [
+  { href: (home ? '' : '/') + '#plataforma', label: 'Plataforma' },
+  { href: (home ? '' : '/') + '#aprovacoes', label: 'Aprovações' },
+  { href: (home ? '' : '/') + '#duvidas', label: 'Dúvidas' },
+  { href: '/blog/', label: 'Blog', current: blogCurrent },
+];
 ---
-<header class="film-nav">
-  <div class="film-nav-inner">
-    <a href="/" class="film-brand" aria-label="Roteiva — início"><img src={brand} width="132" height="29" alt="Roteiva" /></a>
-    <nav class="film-nav-links" aria-label="Navegação principal">
-      {links.map(link=><a href={link.href} aria-current={link.href===current?'page':undefined}>{link.label}</a>)}
+<header class="masthead">
+  <div class="wrap bar" data-nav-bar>
+    <a class="brand" href={home ? '#inicio' : '/'}>
+      <img src={wordmark} alt="Roteiva" width="112" height="30" />
+    </a>
+    <nav class="desktop-nav" aria-label="Navegação principal">
+      {links.map(({ href, label, current }) => <a href={href} aria-current={current}>{label}</a>)}
     </nav>
-    <a class="film-button film-button--small film-nav-cta" href="https://app.roteiva.com/">Entrar no Roteiva <span aria-hidden="true">↗</span></a>
+    <a class="btn btn-outline mast-cta" href="https://app.roteiva.com/">Entrar</a>
+    <details class="mobile-menu" data-mobile-menu>
+      <summary class="menu-toggle">Menu</summary>
+      <nav aria-label="Navegação principal">
+        {links.map(({ href, label, current }) => <a href={href} aria-current={current}>{label}</a>)}
+      </nav>
+    </details>
   </div>
 </header>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-nav-bar]');
+  const menu = bar?.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+
+  if (bar && menu) {
+    const toggle = menu.querySelector('summary');
+    menu.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) menu.open = false;
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      toggle?.focus();
+    });
+    matchMedia('(max-width: 640px)').addEventListener('change', () => { menu.open = false; });
+
+    const glint = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+    let frame = 0;
+    let pointerX = 0;
+    function resetGlint() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      bar?.style.removeProperty('--glint');
+    }
+
+    bar.addEventListener('pointermove', (event) => {
+      if (!glint.matches) return;
+      pointerX = event.clientX;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const { left, width } = bar.getBoundingClientRect();
+        bar.style.setProperty('--glint', `${(pointerX - left) / width * 100}%`);
+      });
+    }, { passive: true });
+    bar.addEventListener('pointerleave', resetGlint);
+    glint.addEventListener('change', resetGlint);
+    window.addEventListener('pagehide', resetGlint);
+  }
+</script>
