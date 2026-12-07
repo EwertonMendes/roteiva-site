@@ -220,9 +220,11 @@ async function checkSite(browser, mobile) {
   assert.ok(!requests.some((request) => /cinematic|\.(glb|wasm)$/.test(request)));
 
   await page.getByRole('tab', { name: 'Projetos' }).press('End');
-  assert.equal(await page.getByRole('tab', { name: 'Biblioteca' }).getAttribute('aria-selected'), 'true');
-  await page.getByRole('tab', { name: 'Biblioteca' }).press('ArrowRight');
-  assert.equal(await page.getByRole('tab', { name: 'Projetos' }).getAttribute('aria-selected'), 'true');
+  const libraryTab = page.getByRole('tab', { name: 'Biblioteca', selected: true });
+  await libraryTab.waitFor();
+  await libraryTab.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.getByRole('tab', { name: 'Projetos', selected: true }).waitFor();
   await page.goto(url + '#calendario');
   await page.getByRole('tab', { name: 'Calendário', selected: true }).waitFor();
 
