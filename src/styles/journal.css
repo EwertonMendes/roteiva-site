@@ -2,21 +2,9 @@
 .journal {
   --rule: #c8c9bf;
   --muted: #53584e;
-  background: var(--paper);
-  color: var(--ink);
-}
-.journal .bar,
-.journal .footer {
-  color: var(--paper);
-}
-.journal .bar {
-  background-color: #20251ff2;
 }
 .journal .bar nav a[aria-current] {
   color: #d6ff7d;
-}
-.journal .footer {
-  background: var(--ink);
 }
 .journal-wrap {
   width: min(1152px, calc(100% - clamp(36px, 8vw, 112px)));

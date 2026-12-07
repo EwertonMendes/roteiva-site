@@ -10,8 +10,9 @@ const articles = blogEntries.filter((entry) => entry.isDirectory()).map((entry) 
 assert.equal(articles.length, 4, 'O blog deve publicar os quatro artigos');
 const origin = 'https://roteiva.com';
 const inlineScripts = new Set();
+const infoRoutes = ['suporte/', 'privacidade/', 'termos/'];
 
-for (const route of ['', 'blog/', ...articles, 'planos/']) {
+for (const route of ['', 'blog/', ...articles, 'planos/', ...infoRoutes]) {
   const html = await readHtml(route + 'index.html');
   const canonical = origin + '/' + route;
   for (const [, source] of html.matchAll(/<script\b[^>]*>([^]*?)<\/script>/g)) {
@@ -31,13 +32,22 @@ for (const route of ['', 'blog/', ...articles, 'planos/']) {
   assert.ok(gzipSync(html).length <= 40 * 1024, `HTML acima do orçamento: /${route}`);
   assert.equal(sitemap.includes(`<loc>${canonical}</loc>`), route !== 'planos/', route);
   assert.match(html, route === 'planos/' ? /"noindex,follow"/ : /"index,follow"/);
+  for (const infoRoute of infoRoutes) {
+    assert.ok(html.includes('href="/' + infoRoute + '"'), route);
+    assert.ok(!html.includes('https://app.roteiva.com/' + infoRoute.slice(0, -1) + '.html'), route);
+  }
   if (articles.includes(route)) {
     assert.match(html, /property="og:type" content="article"/);
     assert.match(html, /class="field-notes"/);
   }
 }
 
+const support = await readHtml('suporte/index.html');
+assert.match(support, /href="mailto:suporte@roteiva\.com"/);
+assert.match(support, /href="https:\/\/wa\.me\/5521965679366" target="_blank" rel="noopener noreferrer"/);
+
 const home = await readHtml('index.html');
+assert.match(home, /href="\/suporte\/">Falar com o suporte/);
 for (const id of ['experiencia', 'plataforma', 'aprovacoes', 'duvidas']) {
   assert.ok(home.includes(`id="${id}"`), id);
 }

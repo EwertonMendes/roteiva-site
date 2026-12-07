@@ -135,8 +135,9 @@ jobs:
             check_file "$1" '' dist/index.html
             check_file "$1" sitemap-index.xml dist/sitemap-index.xml
             check_file "$1" sitemap-0.xml dist/sitemap-0.xml
-            check_file "$1" planos/ dist/planos/index.html
-            check_file "$1" blog/ dist/blog/index.html
+            for page in planos blog suporte privacidade termos; do
+              check_file "$1" "$page/" "dist/$page/index.html"
+            done
             for article in dist/blog/*/index.html; do
               path="${article#dist/}"
               check_file "$1" "${path%index.html}" "$article"

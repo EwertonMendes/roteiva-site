@@ -11,6 +11,11 @@
       "**/node_modules/**"
     ],
     "trailingSlash": true,
+    "redirects": [
+      { "source": "/suporte.html", "destination": "/suporte/", "type": 301 },
+      { "source": "/privacidade.html", "destination": "/privacidade/", "type": 301 },
+      { "source": "/termos.html", "destination": "/termos/", "type": 301 }
+    ],
     "headers": [
       {
         "source": "**",

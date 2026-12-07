@@ -1,0 +1,42 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/info.css';
+
+interface Props {
+  heading: string;
+  description: string;
+  updated?: string;
+}
+
+const { heading, description, updated } = Astro.props;
+const updatedLabel = updated && new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(new Date(updated));
+
+const pages = [
+  { href: '/suporte/', label: 'Suporte' },
+  { href: '/privacidade/', label: 'Privacidade' },
+  { href: '/termos/', label: 'Termos' },
+];
+---
+
+<BaseLayout title={`${heading} | Roteiva`} description={description} theme="paper">
+  <SiteHeader />
+  <main id="conteudo" class="wrap info-page" tabindex="-1">
+    <nav class="info-nav" aria-label="Informações da Roteiva">
+      {pages.map(({ href, label }) => (
+        <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+    <header class="info-header">
+      <h1>{heading}</h1>
+      <p>{description}</p>
+      {updated && <time class="info-updated" datetime={updated}>Atualizado em {updatedLabel}</time>}
+    </header>
+    <slot />
+  </main>
+  <SiteFooter />
+</BaseLayout>

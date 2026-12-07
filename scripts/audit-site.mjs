@@ -260,6 +260,18 @@ async function checkSite(browser, mobile) {
   assert.ok(await checkbox.isChecked());
   await page.getByText('Próxima leitura').click();
   assert.match(page.url(), /blog\/ordem-do-dia\/$/);
+  await page.getByRole('navigation', { name: 'Rodapé' }).getByRole('link', { name: 'Suporte' }).click();
+  await page.getByRole('heading', { name: 'Suporte', level: 1 }).waitFor();
+  assert.equal(new URL(page.url()).pathname, '/suporte/');
+  assert.equal(await page.getByRole('link', { name: 'Enviar e-mail' }).getAttribute('href'), 'mailto:suporte@roteiva.com');
+  assert.equal(await page.getByRole('link', { name: /Conversar no WhatsApp/ }).getAttribute('href'), 'https://wa.me/5521965679366');
+  const infoNav = page.getByRole('navigation', { name: 'Informações da Roteiva' });
+  await infoNav.getByRole('link', { name: 'Privacidade' }).click();
+  await page.getByRole('heading', { name: 'Política de privacidade', level: 1 }).waitFor();
+  assert.equal(new URL(page.url()).pathname, '/privacidade/');
+  await infoNav.getByRole('link', { name: 'Termos' }).click();
+  await page.getByRole('heading', { name: 'Termos de uso', level: 1 }).waitFor();
+  assert.equal(new URL(page.url()).pathname, '/termos/');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, [], label + ': erro de JavaScript ou HTTP');
   await page.close();

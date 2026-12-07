@@ -1,0 +1,128 @@
+.info-page {
+  max-width: 1040px;
+  padding-block: clamp(2.4rem, 6vw, 5.2rem) clamp(3.7rem, 8vw, 6.5rem);
+}
+
+.info-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-bottom: clamp(1.7rem, 4vw, 2.8rem);
+}
+
+.info-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .75rem;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.info-nav a:hover {
+  background: #e5e7dd;
+}
+
+.info-nav a[aria-current="page"] {
+  background: #e4edce;
+  color: #344d09;
+}
+
+.info-header {
+  padding-bottom: clamp(1.5rem, 4vw, 2.6rem);
+  border-bottom: 1px solid #c8c9bf;
+}
+
+.info-header h1 {
+  max-width: 19ch;
+  font-size: clamp(2.7rem, 7vw, 5.25rem);
+}
+
+.info-header p {
+  margin-top: .9rem;
+  color: #50554e;
+  font-size: clamp(1rem, 2.2vw, 1.23rem);
+}
+
+.info-updated {
+  display: block;
+  margin-top: .8rem;
+  color: #53584e;
+  font-size: .88rem;
+}
+
+.info-copy {
+  max-width: 70ch;
+  padding-top: clamp(1.6rem, 4vw, 2.65rem);
+}
+
+.info-copy section + section {
+  margin-top: 1.55rem;
+  padding-top: 1.55rem;
+  border-top: 1px solid #c8c9bf;
+}
+
+.info-copy h2,
+.support-card h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.info-copy p,
+.support-card p {
+  margin-top: .7rem;
+  color: #3e463c;
+}
+
+.info-copy a {
+  color: #344d09;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+}
+
+.support-channels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: clamp(1.6rem, 4vw, 2.65rem);
+}
+
+.support-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.15rem, 3.5vw, 2rem);
+  border: 1px solid #c8c9bf;
+  border-radius: 16px;
+  background: #f9f9f5;
+}
+
+.support-card-whatsapp {
+  background: #e7eddb;
+  border-color: #c9d2bd;
+}
+
+.support-card .support-destination {
+  color: var(--ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.support-card p:last-of-type {
+  margin-bottom: 1.2rem;
+}
+
+.support-card .btn {
+  margin-top: auto;
+  gap: .5rem;
+}
+
+.support-card .btn svg {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .support-channels {
+    grid-template-columns: 1fr;
+  }
+}

@@ -40,6 +40,20 @@ body {
   background: var(--ink);
   color: var(--paper);
 }
+.journal {
+  background: var(--paper);
+  color: var(--ink);
+}
+.journal .bar,
+.journal .footer {
+  color: var(--paper);
+}
+.journal .bar {
+  background-color: #20251ff2;
+}
+.journal .footer {
+  background: var(--ink);
+}
 [hidden] {
   display: none !important;
 }

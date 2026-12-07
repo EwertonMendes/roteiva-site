@@ -1,0 +1,34 @@
+---
+import InfoLayout from '../layouts/InfoLayout.astro';
+import { support } from '../data/support';
+---
+
+<InfoLayout
+  heading="Política de privacidade"
+  description="Saiba como a Roteiva trata dados de navegação e de atendimento no site institucional."
+  updated="2026-12-07"
+>
+  <article class="info-copy">
+    <section>
+      <h2>Onde esta política se aplica</h2>
+      <p>Esta política cobre a navegação em roteiva.com e o contato com a Roteiva pelos canais de suporte indicados aqui. A conta, os projetos e as integrações são tratados no ambiente da plataforma.</p>
+    </section>
+    <section>
+      <h2>Dados de navegação</h2>
+      <p>Você pode navegar no site sem criar uma conta. A hospedagem pode processar dados técnicos, como o endereço IP e as páginas solicitadas, para entregar o conteúdo, manter o serviço seguro e investigar falhas. O site institucional não usa cookies de publicidade.</p>
+    </section>
+    <section>
+      <h2>Dados fornecidos no atendimento</h2>
+      <p>Quando você escreve por e-mail ou WhatsApp, recebemos o endereço ou número usado no contato e as informações que você decide compartilhar. Usamos esses dados para responder, acompanhar a solicitação e cumprir obrigações aplicáveis.</p>
+    </section>
+    <section>
+      <h2>Fornecedores e retenção</h2>
+      <p>O site usa o Firebase Hosting. O atendimento usa serviços de e-mail e WhatsApp, conforme o canal escolhido. Esses fornecedores processam dados necessários ao funcionamento dos serviços. A conservação das informações de atendimento considera a finalidade da solicitação e as obrigações aplicáveis.</p>
+    </section>
+    <section>
+      <h2>Seus direitos e como entrar em contato</h2>
+      <p>Você pode pedir confirmação do tratamento, acesso ou correção de dados e, quando aplicável, solicitar portabilidade, bloqueio ou eliminação. Também pode revogar um consentimento. <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares">Conheça seus direitos na ANPD</a>.</p>
+      <p>Para exercer seus direitos ou tirar dúvidas sobre privacidade, escreva para <a href={`mailto:${support.email}?subject=Privacidade%20na%20Roteiva`}>{support.email}</a>. Podemos confirmar sua identidade antes de compartilhar dados pessoais.</p>
+    </section>
+  </article>
+</InfoLayout>
