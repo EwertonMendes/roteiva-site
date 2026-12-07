@@ -5,8 +5,7 @@
     "heading": "Cada projeto, com direção.",
     "description": "Reúna briefing, cliente, prazo e etapa no mesmo lugar. Transforme roteiro, captação e edição em tarefas e acompanhe o checklist até a entrega.",
     "action": {
-      "label": "Abrir a Roteiva",
-      "href": "https://app.roteiva.com/"
+      "label": "Abrir a Roteiva"
     },
     "art": "art-green",
     "note": "Exemplo de projeto",
@@ -70,8 +69,7 @@
     "heading": "Cuide de quem volta.",
     "description": "Organize contatos avulsos e recorrentes. Na ficha do cliente recorrente, selecione o mês do pacote e acompanhe a conclusão das entregas.",
     "action": {
-      "label": "Abrir a Roteiva",
-      "href": "https://app.roteiva.com/"
+      "label": "Abrir a Roteiva"
     },
     "art": "art-paper",
     "note": "Cliente recorrente · Exemplo",
@@ -100,8 +98,7 @@
     "heading": "Veja o que vem pela frente.",
     "description": "Planeje gravações, reuniões e entregas com horários de início e fim. Vincule o compromisso ao cliente e ao projeto quando precisar.",
     "action": {
-      "label": "Abrir a Roteiva",
-      "href": "https://app.roteiva.com/"
+      "label": "Abrir a Roteiva"
     },
     "art": "art-green",
     "note": "Agenda · Exemplo",
@@ -130,8 +127,7 @@
     "heading": "Saiba quanto fica de cada job.",
     "description": "Acompanhe o previsto, o recebido e os custos do mês. Vincule os lançamentos a um projeto para consultar seu resultado líquido previsto.",
     "action": {
-      "label": "Abrir a Roteiva",
-      "href": "https://app.roteiva.com/"
+      "label": "Abrir a Roteiva"
     },
     "art": "art-dark",
     "note": "Financeiro do projeto · Exemplo",
@@ -160,8 +156,7 @@
     "heading": "Encontre o arquivo no contexto certo.",
     "description": "Navegue pelas pastas e pesquise materiais por projeto. Adicione arquivos e estruturas de pastas do Google Drive à sua biblioteca.",
     "action": {
-      "label": "Abrir a Roteiva",
-      "href": "https://app.roteiva.com/"
+      "label": "Abrir a Roteiva"
     },
     "art": "art-paper",
     "note": "Biblioteca · Exemplo",

@@ -1,4 +1,5 @@
 ---
+import AppLink from '../components/AppLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -17,7 +18,7 @@ import '../styles/home.css';
       <div class="wrap hero-copy">
 <h1 id="hero-title">Da primeira ideia<br/> <em>à entrega final.</em></h1>
 <p>A plataforma de gestão audiovisual que conecta projetos, clientes e entregas de quem vive de produzir vídeo.</p>
-<div class="actions"><a class="btn primary" href="https://app.roteiva.com/">Acessar a Roteiva</a><a class="btn btn-outline" href="#plataforma">Explorar a plataforma</a></div>
+<div class="actions"><AppLink class="btn primary">Acessar a Roteiva</AppLink><a class="btn btn-outline" href="#plataforma">Explorar a plataforma</a></div>
 </div>
       <ProductShowcase />
     </section>
@@ -36,7 +37,7 @@ import '../styles/home.css';
 </div>
 </section>
     <section class="outro">
-<div class="wrap"><h2>Seu trabalho,<br/> em ordem.</h2><p>Mais espaço para o que você faz de melhor.</p><a class="btn dark" href="https://app.roteiva.com/">Acessar a Roteiva</a></div>
+<div class="wrap"><h2>Seu trabalho,<br/> em ordem.</h2><p>Mais espaço para o que você faz de melhor.</p><AppLink class="btn dark">Acessar a Roteiva</AppLink></div>
 </section>
   </main>
   <SiteFooter />

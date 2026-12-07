@@ -1,4 +1,5 @@
 ---
+import AppLink from '../components/AppLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -9,7 +10,7 @@ import SiteFooter from '../components/SiteFooter.astro';
   <main id="conteudo" class="wrap site-preview" tabindex="-1">
     <h1>Um fluxo melhor para sua produção.</h1>
     <p>A apresentação dos planos está sendo preparada. Acesse a plataforma para conhecer a Roteiva.</p>
-    <a class="btn primary" href="https://app.roteiva.com/">Acessar a Roteiva</a>
+    <AppLink class="btn primary">Acessar a Roteiva</AppLink>
   </main>
   <SiteFooter />
 </BaseLayout>

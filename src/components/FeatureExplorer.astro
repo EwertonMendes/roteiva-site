@@ -1,4 +1,5 @@
 ---
+import AppLink from './AppLink.astro';
 import features from '../data/features.json';
 ---
 <section id="plataforma" class="platform light">
@@ -16,7 +17,9 @@ import features from '../data/features.json';
           <div class="feature-copy">
             <h3>{heading}</h3>
             <p>{description}</p>
-            <a class="text-link" href={action.href}>{action.label}</a>
+            {action.href
+              ? <a class="text-link" href={action.href}>{action.label}</a>
+              : <AppLink class="text-link">{action.label}</AppLink>}
           </div>
           <div class:list={['feature-art', art]}>
             <div class="sheet">

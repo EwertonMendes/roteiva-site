@@ -1,4 +1,5 @@
 ---
+import CaptureGallery from './CaptureGallery.astro';
 import calendar from '../assets/screens/calendario.webp';
 import calendarSmall from '../assets/screens/calendario-small.webp';
 import finance from '../assets/screens/financeiro.webp';
@@ -37,7 +38,7 @@ const initialCapture = captures[initialIndex];
 
 <figure class="showcase wrap" data-showcase>
   <div class="device-stage">
-    {captures.map(({ id, label, image, small, alt }, index) => (
+    {captures.map(({ id, label, image, small, full, alt }, index) => (
       <div class="laptop" id={`preview-${id}`} data-slot={index} hidden={index > 2}>
         <div class="laptop-lid">
           <div class="display">
@@ -49,7 +50,7 @@ const initialCapture = captures[initialIndex];
           </div>
         </div>
         <div class="laptop-base" aria-hidden="true"></div>
-        <button class="device-hit" type="button" tabindex="-1" aria-label={`Ver ${label}`} hidden></button>
+        <a class="device-hit" href={full.src} aria-label={`Abrir captura de ${label}`}></a>
       </div>
     ))}
   </div>
@@ -59,19 +60,7 @@ const initialCapture = captures[initialIndex];
         data-width={full.width} data-height={full.height} data-capture={`preview-${id}`}>{label}</a>
     ))}
   </div>
-  <dialog class="capture-dialog" aria-labelledby="capture-title">
-    <div class="capture-toolbar">
-      <h2 id="capture-title">{initialCapture.label}</h2>
-      <button type="button" class="capture-zoom" aria-pressed="false">Zoom 100%</button>
-      <form method="dialog"><button type="submit" autofocus>Fechar</button></form>
-    </div>
-    <div class="capture-scroll" role="region" tabindex="0" aria-label="Captura completa"></div>
-    <div class="capture-paging">
-      <button type="button" data-step="-1">Anterior</button>
-      <span aria-live="polite" class="capture-count"></span>
-      <button type="button" data-step="1">Próxima</button>
-    </div>
-  </dialog>
+  <CaptureGallery />
   <figcaption class="capture-caption">
     <span class="capture-description" aria-live="polite">{initialCapture.description}</span>
     <a class="expand-capture" href={initialCapture.full.src} aria-label={`Ampliar tela de ${initialCapture.label}`}>Ampliar tela</a>
@@ -79,117 +68,5 @@ const initialCapture = captures[initialIndex];
 </figure>
 
 <script>
-  const showcase = document.querySelector<HTMLElement>('[data-showcase]');
-  const stage = showcase?.querySelector<HTMLElement>('.device-stage');
-  const expand = showcase?.querySelector<HTMLAnchorElement>('.expand-capture');
-  const description = showcase?.querySelector('.capture-description');
-  const dialog = showcase?.querySelector<HTMLDialogElement>('.capture-dialog');
-  const viewport = dialog?.querySelector<HTMLElement>('.capture-scroll');
-  const zoom = dialog?.querySelector<HTMLButtonElement>('.capture-zoom');
-  const title = dialog?.querySelector('h2');
-  const count = dialog?.querySelector('.capture-count');
-
-  if (showcase && stage && expand && description && dialog && viewport && zoom && title && count && typeof dialog.showModal === 'function') {
-    const choices = [...showcase.querySelectorAll<HTMLAnchorElement>('[data-capture]')].flatMap((choice) => {
-      const laptop = document.getElementById(choice.dataset.capture ?? '');
-      const hit = laptop?.querySelector<HTMLButtonElement>('.device-hit');
-      return laptop && hit ? [{ choice, laptop, hit }] : [];
-    });
-    const image = new Image();
-    image.decoding = 'async';
-    let current = choices.findIndex(({ choice }) => choice.dataset.selected === 'true');
-
-    const setZoom = (nativeSize: boolean) => {
-      viewport.classList.toggle('native-size', nativeSize);
-      zoom.setAttribute('aria-pressed', String(nativeSize));
-      viewport.scrollTo(0, 0);
-    };
-
-    const select = (index: number, instant = false) => {
-      current = (index + choices.length) % choices.length;
-      const selected = choices[current]?.choice;
-      if (!selected) return;
-      stage.classList.toggle('instant', instant);
-      choices.forEach(({ choice, laptop, hit }, position) => {
-        const slot = (position - current + 1 + choices.length) % choices.length;
-        const selected = position === current;
-        laptop.dataset.slot = String(slot);
-        laptop.hidden = slot > 2;
-        hit.setAttribute('aria-label', `${selected ? 'Ampliar' : 'Ver'} ${choice.textContent}`);
-        choice.setAttribute('aria-pressed', String(selected));
-      });
-
-      expand.href = selected.href;
-      expand.setAttribute('aria-label', `Ampliar tela de ${selected.textContent}`);
-      description.textContent = selected.dataset.description ?? '';
-
-      if (dialog.open) {
-        title.textContent = selected.textContent;
-        count.textContent = `${current + 1} de ${choices.length}`;
-        image.alt = selected.dataset.alt ?? '';
-        image.width = Number(selected.dataset.width);
-        image.height = Number(selected.dataset.height);
-        if (image.src !== selected.href) image.src = selected.href;
-        setZoom(false);
-      }
-    };
-
-    const openCapture = () => {
-      dialog.showModal();
-      select(current, true);
-      viewport.append(image);
-    };
-
-    choices.forEach(({ choice, laptop, hit }, index) => {
-      choice.setAttribute('role', 'button');
-      choice.setAttribute('aria-controls', laptop.id);
-      choice.addEventListener('click', (event) => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        select(index, !event.detail);
-      });
-      choice.addEventListener('keydown', (event) => {
-        if (event.key !== ' ') return;
-        event.preventDefault();
-        select(index, true);
-      });
-      hit.hidden = false;
-      hit.addEventListener('click', () => {
-        if (index === current) openCapture();
-        else select(index);
-      });
-    });
-    select(current, true);
-
-    expand.addEventListener('click', (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      openCapture();
-    });
-    zoom.addEventListener('click', () => setZoom(zoom.getAttribute('aria-pressed') === 'false'));
-    dialog.addEventListener('close', () => {
-      if (dialog.open) return;
-      image.removeAttribute('src');
-      image.remove();
-      expand.focus({ preventScroll: true });
-    });
-
-    let pressedBackdrop = false;
-    dialog.addEventListener('pointerdown', (event) => {
-      pressedBackdrop = event.target === dialog;
-    });
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog && pressedBackdrop) dialog.close();
-      pressedBackdrop = false;
-    });
-    dialog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
-      button.addEventListener('click', () => select(current + Number(button.dataset.step), true));
-    });
-    dialog.addEventListener('keydown', (event) => {
-      if (event.target === viewport && zoom.getAttribute('aria-pressed') === 'true') return;
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      select(current + (event.key === 'ArrowLeft' ? -1 : 1), true);
-    });
-  }
+  import '../scripts/product-showcase';
 </script>

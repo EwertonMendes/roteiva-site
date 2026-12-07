@@ -161,9 +161,6 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  cursor: pointer;
-}
-.laptop[data-slot="1"] .device-hit {
   cursor: zoom-in;
 }
 .laptop:has(.device-hit:hover) .laptop-lid {
@@ -221,82 +218,6 @@
   text-underline-offset: 0.25em;
   padding: 0.45rem 0;
 }
-.capture-dialog {
-  width: min(95vw, 980px);
-  max-height: 94dvh;
-  margin: auto;
-  padding: 0;
-  border: 1px solid #61695e;
-  border-radius: 18px;
-  color: #f1f3ed;
-  background: #171a19;
-  box-shadow: 0 25px 95px #0009;
-}
-.capture-dialog[open] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  overflow: hidden;
-}
-.capture-dialog::backdrop {
-  background: #080a09db;
-  backdrop-filter: blur(8px);
-}
-body:has(.capture-dialog[open]) {
-  overflow: hidden;
-}
-.capture-toolbar,
-.capture-paging {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.65rem 1rem;
-}
-.capture-zoom {
-  margin-left: auto;
-}
-.capture-scroll.native-size img {
-  max-width: none;
-}
-.capture-toolbar {
-  flex-wrap: wrap;
-}
-.capture-zoom[aria-pressed="true"] {
-  background: #30392b;
-  border-color: #a8c880;
-}
-.capture-toolbar h2 {
-  font-size: 1.3rem;
-  color: var(--paper);
-}
-.capture-dialog button {
-  border: 1px solid #ffffff38;
-  background: transparent;
-  color: var(--paper);
-  border-radius: 22px;
-  min-height: 44px;
-  padding: 0 0.9rem;
-}
-.capture-dialog button:hover {
-  background: #30392b;
-}
-.capture-count {
-  color: #cbd0c7;
-  font-size: 0.88rem;
-}
-.capture-scroll {
-  max-height: 70dvh;
-  overflow: auto;
-  overscroll-behavior: contain;
-  background: #0f1110;
-  border-block: 1px solid #ffffff20;
-}
-.capture-scroll img {
-  margin: auto;
-  max-width: 100%;
-  height: auto;
-}
 .device-controls {
   max-width: calc(100% - 24px);
   overflow-x: auto;
@@ -321,10 +242,6 @@ body:has(.capture-dialog[open]) {
   }
   .capture-caption span {
     max-width: 35ch;
-  }
-  .capture-toolbar,
-  .capture-paging {
-    padding: 0.5rem 0.7rem;
   }
 }
 .scope {
@@ -767,12 +684,6 @@ mark {
   .faq-grid {
     gap: 1.6rem;
   }
-}
-.capture-dialog:not([open]) {
-  display: none;
-}
-.capture-scroll:focus-visible {
-  outline-offset: -4px;
 }
 .questions summary {
   position: relative;

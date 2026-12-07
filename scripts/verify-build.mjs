@@ -22,7 +22,12 @@ for (const route of ['', 'blog/', ...articles, 'planos/']) {
   assert.match(html, /<meta[^>]*name="description"[^>]*content="[^"]+"/);
   assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length, 1, route);
   assert.ok(html.includes(`rel="canonical" href="${canonical}"`), route);
-  assert.ok(html.includes('https://app.roteiva.com/'), route);
+  const appLinks = html.match(/<a\b[^>]*\bhref="https:\/\/app\.roteiva\.com\/"[^>]*>/g) ?? [];
+  assert.ok(appLinks.length, route);
+  for (const link of appLinks) {
+    assert.match(link, /\btarget="_blank"/, route);
+    assert.match(link, /\brel="noopener"/, route);
+  }
   assert.ok(gzipSync(html).length <= 40 * 1024, `HTML acima do orçamento: /${route}`);
   assert.equal(sitemap.includes(`<loc>${canonical}</loc>`), route !== 'planos/', route);
   assert.match(html, route === 'planos/' ? /"noindex,follow"/ : /"index,follow"/);

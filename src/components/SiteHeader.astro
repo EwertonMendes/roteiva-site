@@ -1,4 +1,5 @@
 ---
+import AppLink from './AppLink.astro';
 import wordmark from '../assets/brand/roteiva-wordmark.svg?url';
 
 const path = Astro.url.pathname;
@@ -19,7 +20,7 @@ const links: Array<{ href: string; label: string; current?: typeof blogCurrent }
     <nav class="desktop-nav" aria-label="Navegação principal">
       {links.map(({ href, label, current }) => <a href={href} aria-current={current}>{label}</a>)}
     </nav>
-    <a class="btn btn-outline mast-cta" href="https://app.roteiva.com/">Entrar</a>
+    <AppLink class="btn btn-outline mast-cta">Entrar</AppLink>
     <details class="mobile-menu" data-mobile-menu>
       <summary class="menu-toggle">Menu</summary>
       <nav aria-label="Navegação principal">

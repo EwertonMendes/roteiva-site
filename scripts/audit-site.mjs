@@ -52,6 +52,9 @@ async function checkSite(browser, mobile) {
     viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
     deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile,
   });
+  await page.context().route('https://app.roteiva.com/', (route) => route.fulfill({
+    contentType: 'text/html', body: '<title>Aplicativo Roteiva</title>',
+  }));
   const errors = [];
   const requests = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -78,27 +81,87 @@ async function checkSite(browser, mobile) {
     assert.ok(!(await link.isVisible()));
   }
 
-  const open = page.getByRole('link', { name: 'Ampliar tela de Projetos' });
-  await page.getByRole('button', { name: 'Projetos', exact: true }).click();
-  assert.ok(await open.isVisible());
-  await open.click();
-  const dialog = page.getByRole('dialog', { name: 'Projetos' });
-  assert.ok(await dialog.isVisible());
-  assert.ok(await dialog.getByRole('button', { name: 'Fechar' }).evaluate((button) => button === document.activeElement));
-  await dialog.getByRole('button', { name: 'Zoom 100%' }).click();
-  assert.equal(await dialog.getByRole('button', { name: 'Zoom 100%' }).getAttribute('aria-pressed'), 'true');
-  await dialog.getByRole('button', { name: 'Anterior' }).click();
-  assert.ok(await page.getByRole('dialog', { name: 'Financeiro' }).isVisible());
-  await page.keyboard.press('ArrowRight');
-  assert.ok(await dialog.isVisible());
-  await page.keyboard.press('Escape');
-  assert.ok(!(await dialog.isVisible()));
-  const enlargedCapture = page.locator('.capture-scroll img');
+  const entryUrl = page.url();
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup'),
+    nav.getByRole('link', { name: /Entrar/ }).click(),
+  ]);
+  await popup.waitForLoadState();
+  assert.equal(popup.url(), 'https://app.roteiva.com/');
+  assert.equal(await popup.evaluate(() => window.opener), null);
+  assert.equal(page.url(), entryUrl);
+  await popup.close();
+
+  const gallery = page.getByRole('dialog', { name: 'Galeria de telas da Roteiva' });
+  const caption = gallery.locator('[data-gallery-title]');
+  const close = gallery.getByRole('button', { name: 'Fechar galeria' });
+  const zoom = gallery.getByRole('button', { name: 'Zoom 100%' });
+  const previous = gallery.getByRole('button', { name: 'Imagem anterior' });
+  const next = gallery.getByRole('button', { name: 'Próxima imagem' });
+  const viewport = gallery.getByRole('region', { name: 'Imagem em destaque' });
+  const enlargedCapture = viewport.locator('img');
+
+  const calendarLaptop = page.getByRole('link', { name: 'Abrir captura de Calendário' });
+  await calendarLaptop.focus();
+  await calendarLaptop.press('Enter');
+  assert.equal(await caption.textContent(), 'Calendário');
+  await close.click();
   await enlargedCapture.waitFor({ state: 'detached' });
+  assert.ok(await calendarLaptop.evaluate((link) => link === document.activeElement));
+
+  await page.getByRole('button', { name: 'Projetos', exact: true }).click();
+  const open = page.getByRole('link', { name: 'Ampliar tela de Projetos' });
+  await open.click();
+  await gallery.waitFor();
+  assert.equal(await caption.textContent(), 'Projetos');
+  assert.ok(await close.evaluate((button) => button === document.activeElement));
+  const bounds = await gallery.boundingBox();
+  const { width, height } = page.viewportSize();
+  assert.ok(bounds && bounds.x === 0 && bounds.y === 0 && bounds.width >= width - 1 && bounds.height >= height - 1);
+  await enlargedCapture.evaluate((image) => image.decode());
+  await page.screenshot({ path: path.join(output, label + '-galeria.png'), animations: 'disabled' });
+
+  await zoom.click();
+  assert.equal(await zoom.getAttribute('aria-pressed'), 'true');
+  assert.ok(await viewport.evaluate((element) => element.scrollHeight > element.clientHeight));
+  await viewport.evaluate((element) => { element.scrollTop = 200; });
+  assert.equal(await viewport.evaluate((element) => element.scrollTop), 200);
+  await previous.click();
+  assert.equal(await caption.textContent(), 'Financeiro');
+  assert.equal(await zoom.getAttribute('aria-pressed'), 'false');
+
+  const screen = await viewport.boundingBox();
+  const x = Math.round(screen.x + screen.width / 2);
+  const y = Math.round(screen.y + screen.height / 2);
+  if (mobile) {
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + 110, y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 100, y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } finally {
+      await cdp.detach();
+    }
+  } else {
+    await page.mouse.move(x + 110, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 100, y, { steps: 6 });
+    await page.mouse.up();
+  }
+  await gallery.getByText('Projetos', { exact: true }).waitFor();
+  await next.click();
+  assert.equal(await caption.textContent(), 'Aprovação');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await caption.textContent(), 'Calendário');
+
+  await page.keyboard.press('Escape');
+  await enlargedCapture.waitFor({ state: 'detached' });
+  assert.ok(!(await gallery.isVisible()));
   assert.ok(await open.evaluate((link) => link === document.activeElement));
+  assert.equal(await page.getByRole('button', { name: 'Projetos', exact: true }).getAttribute('aria-pressed'), 'true');
   for (let repeat = 0; repeat < 5; repeat += 1) {
     await open.click();
-    await dialog.getByRole('button', { name: 'Fechar' }).click();
+    await close.click();
     await enlargedCapture.waitFor({ state: 'detached' });
   }
   assert.ok(!requests.some((request) => /cinematic|\.(glb|wasm)$/.test(request)));
@@ -139,6 +202,8 @@ async function checkSite(browser, mobile) {
 async function checkFallbacks(browser) {
   const noScript = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 700 } });
   await noScript.goto(url);
+  assert.equal(await noScript.getByRole('link', { name: /Entrar/ }).getAttribute('target'), '_blank');
+  assert.match(await noScript.getByRole('link', { name: 'Abrir captura de Projetos' }).getAttribute('href'), /projetos-completo/);
   await noScript.getByText('Menu', { exact: true }).click();
   await noScript.locator('.bar').getByRole('link', { name: 'Plataforma' }).click();
   assert.ok(await noScript.getByRole('heading', { name: 'Seu estúdio, num só lugar.' }).isVisible());
