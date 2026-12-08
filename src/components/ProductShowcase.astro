@@ -2,41 +2,54 @@
 import CaptureGallery from './CaptureGallery.astro';
 import calendar from '../assets/screens/calendario.webp';
 import calendarSmall from '../assets/screens/calendario-small.webp';
+import calendarMedium from '../assets/screens/calendario-medium.webp';
 import finance from '../assets/screens/financeiro.webp';
 import financeSmall from '../assets/screens/financeiro-small.webp';
+import financeMedium from '../assets/screens/financeiro-medium.webp';
 import projects from '../assets/screens/projetos.webp';
 import projectsSmall from '../assets/screens/projetos-small.webp';
+import projectsMedium from '../assets/screens/projetos-medium.webp';
 import projectsFull from '../assets/screens/projetos-completo.webp';
 import review from '../assets/screens/aprovacao.webp';
 import reviewSmall from '../assets/screens/aprovacao-small.webp';
+import reviewMedium from '../assets/screens/aprovacao-medium.webp';
 import team from '../assets/screens/equipe.webp';
 import teamSmall from '../assets/screens/equipe-small.webp';
+import teamMedium from '../assets/screens/equipe-medium.webp';
+import clients from '../assets/screens/clientes.webp';
+import clientsSmall from '../assets/screens/clientes-small.webp';
+import clientsMedium from '../assets/screens/clientes-medium.webp';
 
 const captures = [
   {
-    id: 'calendario', label: 'Calendário', image: calendar, small: calendarSmall, full: calendar,
+    id: 'calendario', label: 'Calendário', image: calendar, small: calendarSmall, medium: calendarMedium, full: calendar,
     description: 'Confira os dias de gravação e os compromissos da agenda.',
     alt: 'Calendário mensal da Roteiva com a agenda do dia selecionado.',
   },
   {
-    id: 'financeiro', label: 'Financeiro', image: finance, small: financeSmall, full: finance,
+    id: 'financeiro', label: 'Financeiro', image: finance, small: financeSmall, medium: financeMedium, full: finance,
     description: 'Consulte receitas previstas, valores recebidos e custos do mês.',
     alt: 'Painel financeiro da Roteiva com filtros e resumo mensal.',
   },
   {
-    id: 'projetos', label: 'Projetos', image: projects, small: projectsSmall, full: projectsFull,
-    description: 'Do briefing ao checklist, acompanhe os detalhes de cada produção.',
-    alt: 'Tela de projeto com etapa, cliente, prazo e briefing.',
+    id: 'projetos', label: 'Projetos', image: projects, small: projectsSmall, medium: projectsMedium, full: projectsFull,
+    description: 'Acompanhe a etapa, o progresso e o prazo de cada produção.',
+    alt: 'Lista de projetos da Roteiva com capas, clientes, etapas e progresso.',
   },
   {
-    id: 'aprovacao', label: 'Aprovação', image: review, small: reviewSmall, full: review,
+    id: 'aprovacao', label: 'Aprovação', image: review, small: reviewSmall, medium: reviewMedium, full: review,
     description: 'Acompanhe os materiais em revisão e inicie uma nova aprovação.',
     alt: 'Sala de aprovação com indicadores de revisão, filtros e botão Nova aprovação.',
   },
   {
-    id: 'equipe', label: 'Equipe', image: team, small: teamSmall, full: team,
+    id: 'equipe', label: 'Equipe', image: team, small: teamSmall, medium: teamMedium, full: team,
     description: 'Reúna a produção, a captação e a edição no mesmo espaço de trabalho.',
-    alt: 'Área Equipe da Roteiva com integrantes responsáveis pela produção, captação e edição.',
+    alt: 'Gestão da equipe na Roteiva com fotos dos integrantes, funções e vagas disponíveis.',
+  },
+  {
+    id: 'clientes', label: 'Clientes', image: clients, small: clientsSmall, medium: clientsMedium, full: clients,
+    description: 'Organize clientes recorrentes e avulsos e consulte os projetos de cada um.',
+    alt: 'Carteira de clientes da Roteiva com fotos, tipos de relacionamento e contatos fictícios.',
   },
 ] as const;
 const initialIndex = 1;
@@ -45,12 +58,13 @@ const initialCapture = captures[initialIndex];
 
 <figure class="showcase wrap" data-showcase>
   <div class="device-stage">
-    {captures.map(({ id, label, image, small, full, alt }, index) => (
+    {captures.map(({ id, label, image, small, medium, full, alt }, index) => (
       <div class="laptop" id={`preview-${id}`} data-slot={index} hidden={index > 2}>
         <div class="laptop-lid">
           <div class="display">
-            <img class="screen-shot" src={image.src} srcset={`${small.src} 640w, ${image.src} ${image.width}w`}
-              sizes="(max-width: 640px) 68vw, (max-width: 1250px) 51vw, 637px"
+            <img class="screen-shot" src={medium.src}
+              srcset={[small, medium, image].map(({ src, width }) => src + ' ' + width + 'w').join(', ')}
+              sizes="(max-width: 640px) 65vw, (max-width: 1250px) 49vw, 608px"
               width={image.width} height={image.height} alt={alt} decoding="async"
               fetchpriority={index === initialIndex ? 'high' : 'low'}
               loading={index > 2 ? 'lazy' : 'eager'} />
