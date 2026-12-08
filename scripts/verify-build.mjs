@@ -60,13 +60,16 @@ assert.match(await readHtml('sitemap-index.xml'), /sitemap-0\.xml/);
 
 const assets = await readdir(new URL('../dist/_astro/', import.meta.url));
 const initialScreens = ['calendario', 'financeiro', 'projetos'];
-const initialPreviews = await Promise.all(initialScreens.map((screen) => {
-  const name = assets.find((asset) => asset.startsWith(screen + '-small.') && asset.endsWith('.webp'));
-  assert.ok(name, 'Miniatura inicial em falta: ' + screen);
-  return read('_astro/' + name);
-}));
-const previewBytes = initialPreviews.reduce((total, asset) => total + asset.length, 0);
-assert.ok(previewBytes <= 45 * 1024, 'Miniaturas iniciais acima de 45 KiB');
+const initialPreviewBytes = async (size) => {
+  const previews = await Promise.all(initialScreens.map((screen) => {
+    const name = assets.find((asset) => asset.startsWith(screen + '-' + size + '.') && asset.endsWith('.webp'));
+    assert.ok(name, 'Miniatura inicial em falta: ' + screen + ' ' + size);
+    return read('_astro/' + name);
+  }));
+  return previews.reduce((total, asset) => total + asset.length, 0);
+};
+assert.ok(await initialPreviewBytes('mobile') <= 30 * 1024, 'Miniaturas móveis iniciais acima de 30 KiB');
+assert.ok(await initialPreviewBytes('small') <= 45 * 1024, 'Miniaturas iniciais acima de 45 KiB');
 
 const bytesFor = async (extension, compressed) => {
   const sources = await Promise.all(assets.filter((name) => name.endsWith(extension)).map((name) => read('_astro/' + name)));

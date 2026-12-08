@@ -1,53 +1,59 @@
 ---
 import CaptureGallery from './CaptureGallery.astro';
 import calendar from '../assets/screens/calendario.webp';
+import calendarMobile from '../assets/screens/calendario-mobile.webp';
 import calendarSmall from '../assets/screens/calendario-small.webp';
 import calendarMedium from '../assets/screens/calendario-medium.webp';
 import finance from '../assets/screens/financeiro.webp';
+import financeMobile from '../assets/screens/financeiro-mobile.webp';
 import financeSmall from '../assets/screens/financeiro-small.webp';
 import financeMedium from '../assets/screens/financeiro-medium.webp';
 import projects from '../assets/screens/projetos.webp';
+import projectsMobile from '../assets/screens/projetos-mobile.webp';
 import projectsSmall from '../assets/screens/projetos-small.webp';
 import projectsMedium from '../assets/screens/projetos-medium.webp';
 import projectsFull from '../assets/screens/projetos-completo.webp';
 import review from '../assets/screens/aprovacao.webp';
+import reviewMobile from '../assets/screens/aprovacao-mobile.webp';
 import reviewSmall from '../assets/screens/aprovacao-small.webp';
 import reviewMedium from '../assets/screens/aprovacao-medium.webp';
 import team from '../assets/screens/equipe.webp';
+import teamMobile from '../assets/screens/equipe-mobile.webp';
 import teamSmall from '../assets/screens/equipe-small.webp';
 import teamMedium from '../assets/screens/equipe-medium.webp';
 import clients from '../assets/screens/clientes.webp';
+import clientsMobile from '../assets/screens/clientes-mobile.webp';
 import clientsSmall from '../assets/screens/clientes-small.webp';
 import clientsMedium from '../assets/screens/clientes-medium.webp';
 
 const captures = [
   {
-    id: 'calendario', label: 'Calendário', image: calendar, small: calendarSmall, medium: calendarMedium, full: calendar,
+    id: 'calendario', label: 'Calendário', image: calendar, mobile: calendarMobile, small: calendarSmall, medium: calendarMedium, full: calendar,
     description: 'Confira os dias de gravação e os compromissos da agenda.',
     alt: 'Calendário mensal da Roteiva com a agenda do dia selecionado.',
   },
   {
-    id: 'financeiro', label: 'Financeiro', image: finance, small: financeSmall, medium: financeMedium, full: finance,
+    id: 'financeiro', label: 'Financeiro', image: finance, mobile: financeMobile, small: financeSmall, medium: financeMedium, full: finance,
     description: 'Consulte receitas previstas, valores recebidos e custos do mês.',
     alt: 'Painel financeiro da Roteiva com filtros e resumo mensal.',
   },
   {
-    id: 'projetos', label: 'Projetos', image: projects, small: projectsSmall, medium: projectsMedium, full: projectsFull,
+    id: 'projetos', label: 'Projetos', image: projects, mobile: projectsMobile, small: projectsSmall, medium: projectsMedium, full: projectsFull,
     description: 'Acompanhe a etapa, o progresso e o prazo de cada produção.',
     alt: 'Lista de projetos da Roteiva com capas, clientes, etapas e progresso.',
   },
   {
-    id: 'aprovacao', label: 'Aprovação', image: review, small: reviewSmall, medium: reviewMedium, full: review,
+    id: 'aprovacao', label: 'Aprovação', image: review, mobile: reviewMobile, small: reviewSmall, medium: reviewMedium, full: review,
     description: 'Acompanhe os materiais em revisão e inicie uma nova aprovação.',
     alt: 'Sala de aprovação com indicadores de revisão, filtros e botão Nova aprovação.',
   },
   {
-    id: 'equipe', label: 'Equipe', image: team, small: teamSmall, medium: teamMedium, full: team,
+    id: 'equipe', label: 'Equipe', image: team, mobile: teamMobile, small: teamSmall, medium: teamMedium, full: team,
     description: 'Reúna a produção, a captação e a edição no mesmo espaço de trabalho.',
     alt: 'Gestão da equipe na Roteiva com fotos dos integrantes, funções e vagas disponíveis.',
   },
   {
-    id: 'clientes', label: 'Clientes', image: clients, small: clientsSmall, medium: clientsMedium, full: clients,
+    id: 'clientes', label: 'Clientes', image: clients, mobile: clientsMobile, small: clientsSmall, medium: clientsMedium, full: clients,
     description: 'Organize clientes recorrentes e avulsos e consulte os projetos de cada um.',
     alt: 'Carteira de clientes da Roteiva com fotos, tipos de relacionamento e contatos fictícios.',
   },
@@ -58,12 +64,12 @@ const initialCapture = captures[initialIndex];
 
 <figure class="showcase wrap" data-showcase>
   <div class="device-stage">
-    {captures.map(({ id, label, image, small, medium, full, alt }, index) => (
+    {captures.map(({ id, label, image, mobile, small, medium, full, alt }, index) => (
       <div class="laptop" id={`preview-${id}`} data-slot={index} hidden={index > 2}>
         <div class="laptop-lid">
           <div class="display">
             <img class="screen-shot" src={medium.src}
-              srcset={[small, medium, image].map(({ src, width }) => src + ' ' + width + 'w').join(', ')}
+              srcset={[mobile, small, medium, image].map(({ src, width }) => src + ' ' + width + 'w').join(', ')}
               sizes="(max-width: 640px) 65vw, (max-width: 1250px) 49vw, 608px"
               width={image.width} height={image.height} alt={alt} decoding="async"
               fetchpriority={index === initialIndex ? 'high' : 'low'}
