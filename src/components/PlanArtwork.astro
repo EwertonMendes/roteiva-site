@@ -1,0 +1,21 @@
+---
+import previews from '../data/plan-art-previews.json';
+
+interface Props {
+  name: keyof typeof previews;
+  priority?: boolean;
+}
+const { name, priority = false } = Astro.props;
+const assets = import.meta.glob<string>('../assets/plans/*.{avif,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const art = (suffix: string) => assets[`../assets/plans/${name}${suffix}`];
+const sizes = '(max-width: 380px) calc(100vw - 32px), (max-width: 640px) calc(100vw - 36px), (max-width: 760px) calc(100vw - 48px), (max-width: 850px) 53vw, (max-width: 1176px) 50vw, 580px';
+---
+<picture style={`--plan-preview: url("${previews[name]}")`}>
+  <source type="image/avif" srcset={`${art('-480.avif')} 480w, ${art('.avif')} 686w`} sizes={sizes} />
+  <img src={art('.webp')} alt="" width="686" height="390"
+    loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />
+</picture>

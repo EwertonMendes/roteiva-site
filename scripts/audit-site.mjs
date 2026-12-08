@@ -254,14 +254,16 @@ async function checkSite(browser, mobile) {
   const assertPlanArt = async () => {
     const image = plansPage.locator('.plan-card:visible img');
     assert.match(await image.getAttribute('src'), /\.webp$/);
+    await image.scrollIntoViewIfNeeded();
     assert.ok(await image.evaluate(async (photo) => {
       await photo.decode();
-      return photo.naturalWidth === 686 && photo.naturalHeight === 390;
+      return photo.naturalWidth > 0 && photo.currentSrc.endsWith('.avif');
     }));
   };
   if (mobile) await nav.getByText('Menu', { exact: true }).click();
   await nav.getByRole('link', { name: 'Planos', exact: true }).click();
   await plansPage.getByRole('heading', { name: 'Plano mensal' }).waitFor();
+  assert.equal(await plansPage.locator('.plan-card:visible img').getAttribute('fetchpriority'), 'high');
   await assertPlanArt();
   assert.match(page.url(), /\/planos\/$/);
   await plansPage.getByText('Trimestral', { exact: true }).click();

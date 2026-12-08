@@ -41,3 +41,7 @@ Run 46458769881: Lighthouse mobile 90/TBT 399,5ms na primeira execução, 100/TB
 
 ## Through the Lens (ADR-012)
 Orçamento máximo de 200 KiB para as duas placas ópticas WebP, verificadas no build e smoke. Sem novas dependências no navegador; CSS/SVG faz uma única abertura de 1,2 s com raio e escala acoplados. Sem fade das placas nem imagens do site, o conteúdo real aparece pela máscara. CI verifica presença dos assets, ausência de botão e barra, máscara compartilhada, lock em ambas as bordas, Escape e fallback. As métricas de Lighthouse continuam separadas do tempo de espera pela cena real.
+
+## Artes dos planos
+
+A rota `/planos/` serve AVIF de 480 ou 686 px de acordo com a largura e densidade da tela, mantendo os WebP de 686 × 390 como fallback. Apenas a arte mensal (seleção inicial) tem prioridade alta. As demais carregam quando aparecem; cada cartão reserva a proporção e mostra uma miniatura embutida até a arte final decodificar, inclusive sem JavaScript. Não há prefetch das opções ocultas.

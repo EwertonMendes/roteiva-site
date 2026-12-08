@@ -3,17 +3,14 @@ import AppLink from '../components/AppLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import monthly from '../assets/plans/mensal.webp?url';
-import quarterly from '../assets/plans/trimestral.webp?url';
-import yearly from '../assets/plans/anual.webp?url';
-import teamArt from '../assets/plans/equipes.webp?url';
+import PlanArtwork from '../components/PlanArtwork.astro';
 import '../styles/plans.css';
 
 // Public reference prices, synchronized with billing-catalog.ts and shared/team-plan.ts in roteiva-web.
 const plans = [
-  { id: 'monthly', name: 'Mensal', months: 1, price: 3990, cadence: 'por mês', art: monthly },
-  { id: 'quarterly', name: 'Trimestral', months: 3, price: 10990, cadence: 'a cada 3 meses', art: quarterly },
-  { id: 'yearly', name: 'Anual', months: 12, price: 39990, cadence: 'por ano', art: yearly },
+  { id: 'monthly', name: 'Mensal', months: 1, price: 3990, cadence: 'por mês', art: 'mensal' },
+  { id: 'quarterly', name: 'Trimestral', months: 3, price: 10990, cadence: 'a cada 3 meses', art: 'trimestral' },
+  { id: 'yearly', name: 'Anual', months: 12, price: 39990, cadence: 'por ano', art: 'anual' },
 ] as const;
 const team = { base: 9900, included: 4, max: 25, extra: 2900 };
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -71,7 +68,7 @@ const savings = plans[0].price * annual.months - annual.price;
           {plans.map((plan, index) => (
             <article class:list={['plan-card', 'plans-solo', { 'plan-card-default': index === 0 }]} data-period={plan.id}>
               <div class="plan-art" data-art={plan.id}>
-                <img src={plan.art} alt="" width="686" height="390" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+                <PlanArtwork name={plan.art} priority={index === 0} />
                 {plan.id === 'yearly' && <span class="plan-badge">Melhor valor</span>}
               </div>
               <div class="plan-details">
@@ -85,7 +82,7 @@ const savings = plans[0].price * annual.months - annual.price;
             </article>
           ))}
           <article class="plan-card plans-team">
-            <div class="plan-art" data-art="team"><img src={teamArt} alt="" width="686" height="390" loading="lazy" decoding="async" /><span class="plan-badge">{team.included} vagas incluídas</span></div>
+            <div class="plan-art" data-art="team"><PlanArtwork name="equipes" /><span class="plan-badge">{team.included} vagas incluídas</span></div>
             <div class="plan-details">
               <h2>Equipe mensal</h2>
               <p class="plan-price"><strong data-team-price>{money(team.base)}</strong> <span>por mês</span></p>
