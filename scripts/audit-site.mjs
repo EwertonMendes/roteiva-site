@@ -221,6 +221,14 @@ async function checkSite(browser, mobile) {
   }
   assert.ok(!requests.some((request) => /cinematic|\.(glb|wasm)$/.test(request)));
 
+  await page.getByRole('button', { name: 'Clientes', exact: true }).click();
+  await page.getByRole('link', { name: 'Ampliar tela de Clientes' }).click();
+  await gallery.getByText('Clientes', { exact: true }).waitFor();
+  assert.match(await enlargedCapture.getAttribute('src'), /clientes[^/]*\.webp$/);
+  await enlargedCapture.evaluate((image) => image.decode());
+  await close.click();
+  await enlargedCapture.waitFor({ state: 'detached' });
+
   await page.getByRole('tab', { name: 'Projetos' }).press('End');
   const teamTab = page.getByRole('tab', { name: 'Equipe', selected: true });
   await teamTab.waitFor();
