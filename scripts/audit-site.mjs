@@ -251,16 +251,28 @@ async function checkSite(browser, mobile) {
   assert.ok(await page.getByRole('link', { name: 'página oficial de planos' }).isVisible());
 
   const plansPage = page.locator('.plans-page');
+  const assertPlanArt = async () => {
+    const image = plansPage.locator('.plan-card:visible img');
+    assert.match(await image.getAttribute('src'), /\.webp$/);
+    assert.ok(await image.evaluate(async (photo) => {
+      await photo.decode();
+      return photo.naturalWidth === 686 && photo.naturalHeight === 390;
+    }));
+  };
   if (mobile) await nav.getByText('Menu', { exact: true }).click();
   await nav.getByRole('link', { name: 'Planos', exact: true }).click();
   await plansPage.getByRole('heading', { name: 'Plano mensal' }).waitFor();
+  await assertPlanArt();
   assert.match(page.url(), /\/planos\/$/);
   await plansPage.getByText('Trimestral', { exact: true }).click();
   await plansPage.getByRole('heading', { name: 'Plano trimestral' }).waitFor();
+  await assertPlanArt();
   await plansPage.getByText('Anual', { exact: true }).click();
   assert.ok(await plansPage.getByText(/Economize R\$\s*78,90 por ano/).isVisible());
+  await assertPlanArt();
   await plansPage.getByText('Equipe', { exact: true }).click();
   await plansPage.getByRole('heading', { name: 'Equipe mensal' }).waitFor();
+  await assertPlanArt();
   const addSeat = plansPage.getByRole('button', { name: 'Adicionar uma vaga extra' });
   const removeSeat = plansPage.getByRole('button', { name: 'Remover uma vaga extra' });
   assert.ok(await removeSeat.isDisabled());
