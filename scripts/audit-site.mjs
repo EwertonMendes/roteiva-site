@@ -250,6 +250,29 @@ async function checkSite(browser, mobile) {
   await faq.click();
   assert.ok(await page.getByRole('link', { name: 'página oficial de planos' }).isVisible());
 
+  const plansPage = page.locator('.plans-page');
+  if (mobile) await nav.getByText('Menu', { exact: true }).click();
+  await nav.getByRole('link', { name: 'Planos', exact: true }).click();
+  await plansPage.getByRole('heading', { name: 'Plano mensal' }).waitFor();
+  assert.match(page.url(), /\/planos\/$/);
+  await plansPage.getByText('Trimestral', { exact: true }).click();
+  await plansPage.getByRole('heading', { name: 'Plano trimestral' }).waitFor();
+  await plansPage.getByText('Anual', { exact: true }).click();
+  assert.ok(await plansPage.getByText(/Economize R\$\s*78,90 por ano/).isVisible());
+  await plansPage.getByText('Equipe', { exact: true }).click();
+  await plansPage.getByRole('heading', { name: 'Equipe mensal' }).waitFor();
+  const addSeat = plansPage.getByRole('button', { name: 'Adicionar uma vaga extra' });
+  const removeSeat = plansPage.getByRole('button', { name: 'Remover uma vaga extra' });
+  assert.ok(await removeSeat.isDisabled());
+  await addSeat.click();
+  assert.match(await plansPage.locator('[data-team-price]').textContent(), /R\$\s*128,00/);
+  await removeSeat.click();
+  assert.match(await plansPage.locator('[data-team-price]').textContent(), /R\$\s*99,00/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': overflow em Planos');
+  assert.equal(await plansPage.getByRole('link', { name: /Ver no aplicativo/ }).getAttribute('href'), 'https://app.roteiva.com/');
+  await plansPage.getByText('Individual', { exact: true }).click();
+  await plansPage.getByRole('heading', { name: 'Plano anual' }).waitFor();
+
   await page.getByRole('navigation', { name: 'Rodapé' }).getByRole('link', { name: 'Blog' }).click();
   await page.getByRole('link', { name: 'Ler o guia' }).click();
   assert.match(page.url(), /blog\/briefing-para-o-set\/$/);

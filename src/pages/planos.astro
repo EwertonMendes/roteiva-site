@@ -3,14 +3,130 @@ import AppLink from '../components/AppLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import monthly from '../assets/plans/mensal.svg?url';
+import quarterly from '../assets/plans/trimestral.svg?url';
+import yearly from '../assets/plans/anual.svg?url';
+import teamArt from '../assets/plans/equipes.svg?url';
+import '../styles/plans.css';
+
+// Public reference prices, synchronized with billing-catalog.ts and shared/team-plan.ts in roteiva-web.
+const plans = [
+  { id: 'monthly', name: 'Mensal', months: 1, price: 3990, cadence: 'por mês', art: monthly },
+  { id: 'quarterly', name: 'Trimestral', months: 3, price: 10990, cadence: 'a cada 3 meses', art: quarterly },
+  { id: 'yearly', name: 'Anual', months: 12, price: 39990, cadence: 'por ano', art: yearly },
+] as const;
+const team = { base: 9900, included: 4, max: 25, extra: 2900 };
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const money = (cents: number) => brl.format(cents / 100);
+const annual = plans[2];
+const savings = plans[0].price * annual.months - annual.price;
 ---
 
-<BaseLayout title="Planos | Roteiva" description="A apresentação dos planos está sendo preparada. Acesse a plataforma para conhecer o Roteiva." noindex>
+<BaseLayout title="Planos | Roteiva" description="Compare os planos Individual e Equipe do Roteiva, veja os preços e simule o valor mensal com vagas extras.">
   <SiteHeader />
-  <main id="conteudo" class="wrap site-preview" tabindex="-1">
-    <h1>Um fluxo melhor para sua produção.</h1>
-    <p>A apresentação dos planos está sendo preparada. Acesse a plataforma para conhecer a Roteiva.</p>
-    <AppLink class="btn primary">Acessar a Roteiva</AppLink>
+  <main id="conteudo" class="plans-page" tabindex="-1">
+    <div class="wrap plans-wrap">
+      <div class="plans-grid">
+        <div class="plans-intro">
+          <p class="plans-eyebrow">Planos Roteiva</p>
+          <h1>Um plano <em>no seu ritmo.</em></h1>
+          <fieldset class="plans-switch">
+            <legend class="visually-hidden">Tipo de plano</legend>
+            <input class="visually-hidden" id="scope-individual" type="radio" name="plan-scope" checked />
+            <label for="scope-individual">Individual</label>
+            <input class="visually-hidden" id="scope-team" type="radio" name="plan-scope" />
+            <label for="scope-team">Equipe</label>
+          </fieldset>
+          <div class="plans-solo">
+            <p class="plans-description">O mesmo espaço individual para organizar suas produções. Escolha o período que funciona melhor para você.</p>
+            <fieldset class="plan-options">
+              <legend class="visually-hidden">Período do plano individual</legend>
+              {plans.map((plan, index) => (
+                <label class:list={['plan-option', { 'plan-best': plan.id === 'yearly' }]}>
+                  <input class="visually-hidden" type="radio" name="plan-period" value={plan.id} checked={index === 0} />
+                  <span class="plan-dot" aria-hidden="true"></span>
+                  <span><strong>{plan.name}</strong><small>{plan.cadence}</small></span>
+                  <span class="plan-option-price">{money(plan.price)}{plan.id === 'yearly' && <small>Melhor valor</small>}</span>
+                </label>
+              ))}
+            </fieldset>
+          </div>
+          <div class="plans-team">
+            <p class="plans-description">Um espaço compartilhado para organizar projetos e aprovações com sua equipe.</p>
+            <div class="plan-seats" data-seat-config={JSON.stringify(team)}>
+              <div class="seats-heading">
+                <div><h2>Vagas da equipe</h2><p>{team.included} incluídas no plano</p></div>
+                <div class="seats-stepper" hidden>
+                  <button type="button" data-seat-step="-1" aria-label="Remover uma vaga extra" disabled>−</button>
+                  <output aria-label="Total de vagas" data-seat-count>{team.included}</output>
+                  <button type="button" data-seat-step="1" aria-label="Adicionar uma vaga extra">+</button>
+                </div>
+              </div>
+              <p>Cada vaga extra custa <strong>{money(team.extra)}/mês</strong>. O plano comporta até {team.max} pessoas.</p>
+              <p>Vagas adicionadas durante o ciclo são liberadas na hora, com cobrança proporcional. Reduções valem a partir do próximo ciclo.</p>
+            </div>
+          </div>
+        </div>
+        <div class="plans-showcase">
+          {plans.map((plan, index) => (
+            <article class:list={['plan-card', 'plans-solo', { 'plan-card-default': index === 0 }]} data-period={plan.id}>
+              <div class="plan-art" data-art={plan.id}>
+                <img src={plan.art} alt="" decoding="async" />
+                {plan.id === 'yearly' && <span class="plan-badge">Melhor valor</span>}
+              </div>
+              <div class="plan-details">
+                <h2>Plano {plan.name.toLowerCase()}</h2>
+                <p class="plan-price"><strong>{money(plan.price)}</strong> <span>{plan.cadence}</span></p>
+                <div class="plan-card-bottom">
+                  <p>{plan.id === 'yearly' ? <><strong>Economize {money(savings)} por ano</strong><br />em comparação com 12 mensalidades.</> : plan.id === 'quarterly' ? 'Três meses de acesso por cobrança.' : 'Um mês de acesso por cobrança.'}</p>
+                  <AppLink class="btn dark plan-cta">Ver no aplicativo <span aria-hidden="true">↗</span></AppLink>
+                </div>
+              </div>
+            </article>
+          ))}
+          <article class="plan-card plans-team">
+            <div class="plan-art" data-art="team"><img src={teamArt} alt="" decoding="async" /><span class="plan-badge">{team.included} vagas incluídas</span></div>
+            <div class="plan-details">
+              <h2>Equipe mensal</h2>
+              <p class="plan-price"><strong data-team-price>{money(team.base)}</strong> <span>por mês</span></p>
+              <div class="plan-card-bottom">
+                <p data-team-summary aria-live="polite">{team.included} vagas incluídas. Nenhuma vaga extra.</p>
+                <AppLink class="btn dark plan-cta">Ver no aplicativo <span aria-hidden="true">↗</span></AppLink>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <p class="plans-note">Valores em reais. Confira o preço vigente e as condições de contratação no aplicativo.</p>
+    </div>
   </main>
   <SiteFooter />
 </BaseLayout>
+
+<script>
+  const config = document.querySelector<HTMLElement>('[data-seat-config]');
+  const stepper = config?.querySelector<HTMLElement>('.seats-stepper');
+  const count = config?.querySelector<HTMLOutputElement>('[data-seat-count]');
+  const minus = config?.querySelector<HTMLButtonElement>('[data-seat-step="-1"]');
+  const plus = config?.querySelector<HTMLButtonElement>('[data-seat-step="1"]');
+  const price = document.querySelector<HTMLElement>('[data-team-price]');
+  const summary = document.querySelector<HTMLElement>('[data-team-summary]');
+  if (config?.dataset.seatConfig && stepper && count && minus && plus && price && summary) {
+    const { base, included, max, extra } = JSON.parse(config.dataset.seatConfig);
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    let total = included;
+    const step = (delta: number) => {
+      total = Math.min(max, Math.max(included, total + delta));
+      const extras = total - included;
+      const monthly = brl.format((base + extras * extra) / 100);
+      count.value = String(total);
+      price.textContent = monthly;
+      summary.textContent = extras ? `${included} vagas incluídas + ${extras} ${extras === 1 ? 'vaga extra' : 'vagas extras'}. Total: ${monthly} por mês.` : `${included} vagas incluídas. Nenhuma vaga extra. Total: ${monthly} por mês.`;
+      minus.disabled = total === included;
+      plus.disabled = total === max;
+    };
+    minus.addEventListener('click', () => step(-1));
+    plus.addEventListener('click', () => step(1));
+    stepper.hidden = false;
+  }
+</script>

@@ -143,6 +143,7 @@ p {
   color: #d1d3ce;
   transition: color 0.2s;
 }
+.bar nav a[aria-current="page"],
 .bar nav a:hover,
 .footer a:hover {
   color: var(--lime);

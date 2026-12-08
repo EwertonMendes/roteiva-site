@@ -30,8 +30,8 @@ for (const route of ['', 'blog/', ...articles, 'planos/', ...infoRoutes]) {
     assert.match(link, /\brel="noopener"/, route);
   }
   assert.ok(gzipSync(html).length <= 40 * 1024, `HTML acima do orçamento: /${route}`);
-  assert.equal(sitemap.includes(`<loc>${canonical}</loc>`), route !== 'planos/', route);
-  assert.match(html, route === 'planos/' ? /"noindex,follow"/ : /"index,follow"/);
+  assert.ok(sitemap.includes(`<loc>${canonical}</loc>`), route);
+  assert.match(html, /"index,follow"/);
   for (const infoRoute of infoRoutes) {
     assert.ok(html.includes('href="/' + infoRoute + '"'), route);
     assert.ok(!html.includes('https://app.roteiva.com/' + infoRoute.slice(0, -1) + '.html'), route);

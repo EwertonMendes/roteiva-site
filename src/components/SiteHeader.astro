@@ -8,6 +8,7 @@ const blogCurrent: 'page' | 'location' | undefined = path === '/blog/' ? 'page' 
 const links: Array<{ href: string; label: string; current?: typeof blogCurrent }> = [
   { href: (home ? '' : '/') + '#plataforma', label: 'Plataforma' },
   { href: (home ? '' : '/') + '#aprovacoes', label: 'Aprovações' },
+  { href: '/planos/', label: 'Planos', current: path === '/planos/' ? 'page' : undefined },
   { href: (home ? '' : '/') + '#duvidas', label: 'Dúvidas' },
   { href: '/blog/', label: 'Blog', current: blogCurrent },
 ];
